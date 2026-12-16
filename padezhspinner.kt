@@ -33,8 +33,8 @@ class MainActivity : ComponentActivity() {
 fun PadezhSpinnerScreen() {
     // Word pools
     val firstWords = listOf("мой", "свой", "чей", "ваш")
-    val secondWords = listOf("[word 2a]", "[word 2b]", "[word 2c]") // Replace with your 2nd list
-    val thirdWords = listOf("[word 3a]", "[word 3b]", "[word 3c]")   // Replace with your 3rd list
+    val secondWords = listOf("но́вый", "си́ний", "ру́сский", "хоро́ший", "просто́й", "плохо́й", "большо́й")
+    val thirdWords = listOf("билет/кот", "ключ/врач", "рубль/водитель", "трамвай/герой", "место", "море", "здание", "время", "виза/собака", "площадь/моль", "неделя/тётя", "комедия/бестия")
 
     // Holds the generated result text
     var resultText by remember { mutableStateOf("") }
