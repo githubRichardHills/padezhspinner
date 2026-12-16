@@ -89,7 +89,7 @@ fun PadezhSpinnerScreen() {
                 val word1 = firstWords.random()
                 val word2 = secondWords.random()
                 val word3 = thirdWords.random()
-                resultText = "$word1 $word2 $word3"
+                resultText = "\"$word1\" + \"$word2\" + \"$word3\""
             },
             modifier = Modifier
                 .width(160.dp)
