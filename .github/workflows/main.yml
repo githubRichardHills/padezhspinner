@@ -21,13 +21,12 @@ jobs:
         run: |
           mkdir -p app/src/main/java/com/example/padezhspinner
           
-          # Move your uploaded .kt file into the proper package folder
           KT_FILE=$(ls *.kt | head -n 1)
           echo "package com.example.padezhspinner" > app/src/main/java/com/example/padezhspinner/MainActivity.kt
           grep -v "^package " "$KT_FILE" >> app/src/main/java/com/example/padezhspinner/MainActivity.kt
 
-          # Create AndroidManifest.xml
           cat << 'EOF' > app/src/main/AndroidManifest.xml
+          <?xml version="1.0" encoding="utf-8"?>
           <manifest xmlns:android="http://android.com">
               <application android:label="Padezh Spinner" android:theme="@android:style/Theme.Material.Light.NoActionBar">
                   <activity android:name=".MainActivity" android:exported="true">
@@ -40,7 +39,6 @@ jobs:
           </manifest>
           EOF
 
-          # Create settings.gradle.kts
           cat << 'EOF' > settings.gradle.kts
           pluginManagement {
               repositories { google(); mavenCentral(); gradlePluginPortal() }
@@ -53,7 +51,6 @@ jobs:
           include(":app")
           EOF
 
-          # Create root build.gradle.kts
           cat << 'EOF' > build.gradle.kts
           plugins {
               id("com.android.application") version "8.2.2" apply false
@@ -61,13 +58,11 @@ jobs:
           }
           EOF
 
-          # Create gradle.properties
           cat << 'EOF' > gradle.properties
           android.useAndroidX=true
           kotlin.code.style=official
           EOF
 
-          # Create app/build.gradle.kts with Jetpack Compose & Material 3
           cat << 'EOF' > app/build.gradle.kts
           plugins {
               id("com.android.application")
