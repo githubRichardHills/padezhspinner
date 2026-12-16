@@ -32,9 +32,35 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun PadezhSpinnerScreen() {
     // Word pools
-    val firstWords = listOf("мой", "свой", "чей", "ваш")
-    val secondWords = listOf("но́вый", "си́ний", "ру́сский", "хоро́ший", "просто́й", "плохо́й", "большо́й")
-    val thirdWords = listOf("билет/кот", "ключ/врач", "рубль/водитель", "трамвай/герой", "место", "море", "здание", "время", "виза/собака", "площадь/моль", "неделя/тётя", "комедия/бестия")
+    val firstWords = listOf(
+        "мой",
+        "свой",
+        "чей",
+        "ваш"
+    )
+    val secondWords = listOf(
+        "но́вый",
+        "си́ний",
+        "ру́сский",
+        "хоро́ший",
+        "просто́й",
+        "плохо́й",
+        "большо́й"
+    )
+    val thirdWords = listOf(
+        "билет/кот",
+        "ключ/врач",
+        "рубль/водитель",
+        "трамвай/герой",
+        "место",
+        "море",
+        "здание",
+        "время",
+        "виза/собака",
+        "площадь/моль",
+        "неделя/тётя",
+        "комедия/бестия"
+    )
 
     // Holds the generated result text
     var resultText by remember { mutableStateOf("") }
