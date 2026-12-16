@@ -25,9 +25,11 @@ jobs:
           echo "package com.example.padezhspinner" > app/src/main/java/com/example/padezhspinner/MainActivity.kt
           grep -v "^package " "$KT_FILE" >> app/src/main/java/com/example/padezhspinner/MainActivity.kt
 
-          cat << 'EOF' > app/src/main/AndroidManifest.xml
+          NS_URL="https://android.com"
+          NS_PATH="/apk/res/android"
+          cat << EOF > app/src/main/AndroidManifest.xml
           <?xml version="1.0" encoding="utf-8"?>
-          <manifest xmlns:android="https://android.com">
+          <manifest xmlns:android="${NS_URL}${NS_PATH}">
               <application android:label="Padezh Spinner" android:theme="@android:style/Theme.Material.Light.NoActionBar">
                   <activity android:name=".MainActivity" android:exported="true">
                       <intent-filter>
