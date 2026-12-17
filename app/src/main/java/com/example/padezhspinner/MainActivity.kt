@@ -95,7 +95,7 @@ fun PadezhSpinnerScreen() {
                 .width(160.dp)
                 .height(56.dp)
         ) {
-            Text(text = "Spin", fontSize = 20.sp)
+            Text(text = "Вращать", fontSize = 20.sp)
         }
     }
 }
