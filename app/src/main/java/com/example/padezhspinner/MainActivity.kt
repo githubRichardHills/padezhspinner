@@ -173,6 +173,8 @@ fun PadezhSpinnerScreen() {
     }
 }
 
+
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun WordSpinnerReel(
     words: List<String>,
