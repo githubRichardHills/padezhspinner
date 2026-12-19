@@ -63,7 +63,7 @@ fun PadezhSpinnerScreen() {
     )
 
     // Holds the generated result text
-    var resultText by remember { mutableStateOf("") }
+    var resultText by remember { mutableStateOf("\"мой\" + \"но́вый\" + \"билет/кот\"") }
 
     Column(
         modifier = Modifier
@@ -73,14 +73,15 @@ fun PadezhSpinnerScreen() {
         verticalArrangement = Arrangement.Center
     ) {
         // Displays the 3 random words when generated
-        
-        Text(
-            text = resultText,
-            fontSize = 28.sp,
-            fontWeight = FontWeight.Bold,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.padding(bottom = 32.dp)
-        )
+        if (resultText.isNotEmpty()) {
+            Text(
+                text = resultText,
+                fontSize = 28.sp,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(bottom = 32.dp)
+            )
+        }
 
         // The single 'Spin' button
         Button(
