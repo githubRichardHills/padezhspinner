@@ -1,10 +1,12 @@
 package com.example.padezhspinner // Make sure this matches your project's package name
 
+import android.content.res.Configuration
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -13,14 +15,14 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import kotlinx.coroutines.launch
 import kotlin.random.Random
 
 class MainActivity : ComponentActivity() {
@@ -84,6 +86,10 @@ fun PadezhSpinnerScreen() {
     var spinTrigger by remember { mutableIntStateOf(0) }
     var isSpinning by remember { mutableStateOf(false) }
 
+    // Detect screen orientation
+    val configuration = LocalConfiguration.current
+    val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -91,42 +97,73 @@ fun PadezhSpinnerScreen() {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        // Row containing the 3 spinning reels
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(bottom = 32.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            WordSpinnerReel(
-                words = firstWords,
-                spinTrigger = spinTrigger,
-                extraSpins = 15, // Stops first
-                modifier = Modifier.weight(0.8f)
-            )
-            WordSpinnerReel(
-                words = secondWords,
-                spinTrigger = spinTrigger,
-                extraSpins = 25, // Stops second
-                modifier = Modifier.weight(1f)
-            )
-            WordSpinnerReel(
-                words = thirdWords,
-                spinTrigger = spinTrigger,
-                extraSpins = 35, // Stops last for dramatic effect
-                onSpinComplete = { isSpinning = false },
-                modifier = Modifier.weight(1.4f) // Wider to fit longer noun pairs
-            )
+        if (isLandscape) {
+            // LANDSCAPE: 3 spinners side-by-side in a Row
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 24.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                WordSpinnerReel(
+                    words = firstWords,
+                    spinTrigger = spinTrigger,
+                    extraSpins = 15,
+                    modifier = Modifier.weight(0.85f)
+                )
+                WordSpinnerReel(
+                    words = secondWords,
+                    spinTrigger = spinTrigger,
+                    extraSpins = 25,
+                    modifier = Modifier.weight(1f)
+                )
+                WordSpinnerReel(
+                    words = thirdWords,
+                    spinTrigger = spinTrigger,
+                    extraSpins = 35,
+                    onSpinComplete = { isSpinning = false },
+                    modifier = Modifier.weight(1.35f)
+                )
+            }
+        } else {
+            // PORTRAIT: 3 spinners stacked vertically in a Column
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                WordSpinnerReel(
+                    words = firstWords,
+                    spinTrigger = spinTrigger,
+                    extraSpins = 15,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                WordSpinnerReel(
+                    words = secondWords,
+                    spinTrigger = spinTrigger,
+                    extraSpins = 25,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                WordSpinnerReel(
+                    words = thirdWords,
+                    spinTrigger = spinTrigger,
+                    extraSpins = 35,
+                    onSpinComplete = { isSpinning = false },
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
         }
 
         // The single 'Spin' button
         Button(
             onClick = {
                 isSpinning = true
-                spinTrigger++ // Incrementing this triggers the animation in all 3 reels
+                spinTrigger++
             },
-            enabled = !isSpinning, // Prevents double-clicking mid-spin
+            enabled = !isSpinning,
             modifier = Modifier
                 .width(160.dp)
                 .height(56.dp)
@@ -144,59 +181,84 @@ fun WordSpinnerReel(
     modifier: Modifier = Modifier,
     onSpinComplete: (() -> Unit)? = null
 ) {
-    // Create a massive virtual list so it can scroll downwards infinitely
+    val itemHeight = 44.dp
     val totalItems = Int.MAX_VALUE
-    // Start roughly in the middle, aligned to the first word ("мой", "но́вый", "билет/кот")
+
+    // Align initial index so that the CENTER row (firstVisibleItemIndex + 1) displays index 0 ("мой", "но́вый", "биле́т/кот")
     val initialIndex = remember(words) {
         val mid = totalItems / 2
-        mid - (mid % words.size)
+        val alignedToZero = mid - (mid % words.size)
+        alignedToZero - 1
     }
 
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = initialIndex)
+    val snapBehavior = rememberSnapFlingBehavior(lazyListState = listState)
 
-    // Runs whenever spinTrigger increments (ignoring the initial 0 state)
+    // Determine which item index is currently in the middle slot
+    val centerIndex by remember {
+        derivedStateOf {
+            listState.firstVisibleItemIndex + 1
+        }
+    }
+
     LaunchedEffect(spinTrigger) {
         if (spinTrigger > 0) {
             val currentIndex = listState.firstVisibleItemIndex
             val randomOffset = Random.nextInt(words.size)
-            // Calculate a new target further down the list
             val targetIndex = currentIndex + extraSpins + randomOffset
 
-            // Smoothly animates the scroll and slows down at the end
             listState.animateScrollToItem(targetIndex)
             onSpinComplete?.invoke()
         }
     }
 
+    // Container is 3x itemHeight (132.dp) to show Previous, Active Center, and Next words
     Box(
         modifier = modifier
-            .height(64.dp)
+            .height(itemHeight * 3)
             .clip(RoundedCornerShape(12.dp))
             .background(MaterialTheme.colorScheme.surfaceVariant)
             .border(2.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(12.dp)),
         contentAlignment = Alignment.Center
     ) {
+        // Highlight band behind the active center word
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(itemHeight)
+                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f))
+                .border(
+                    width = 1.dp,
+                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)
+                )
+        )
+
         LazyColumn(
             state = listState,
-            userScrollEnabled = true, // false to prevent user from manually dragging the wheel
+            flingBehavior = snapBehavior, // Snaps cleanly into alignment when manually dragged
+            userScrollEnabled = true,
             modifier = Modifier.fillMaxSize()
         ) {
             items(totalItems) { index ->
                 val word = words[index % words.size]
+                val isCenter = index == centerIndex
+
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(64.dp) // Matches the Box height so 1 word fills the window
-                        .padding(horizontal = 4.dp),
+                        .height(itemHeight)
+                        .padding(horizontal = 8.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
                         text = word,
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold,
+                        fontSize = if (isCenter) 20.sp else 16.sp,
+                        fontWeight = if (isCenter) FontWeight.Bold else FontWeight.Normal,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
                         maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.alpha(if (isCenter) 1f else 0.35f)
                     )
                 }
             }
