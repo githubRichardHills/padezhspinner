@@ -120,9 +120,8 @@ fun PadezhSpinnerScreen() {
             
             Text(
                 text = "Выпиши эти слова во всех падежах, в единственном и множественном числе",
-                fontSize = 17.sp,
+                fontSize = 15.sp,
                 fontWeight = FontWeight.Normal,
-                fontStyle = FontStyle.Italic,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(bottom = 32.dp)
             )
