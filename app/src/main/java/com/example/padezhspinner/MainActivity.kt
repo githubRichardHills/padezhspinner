@@ -105,13 +105,14 @@ fun PadezhSpinnerScreen() {
                 fontSize = 28.sp,
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.padding(bottom = 8.dp)
+                modifier = Modifier.padding(bottom = 1.dp)
             )
 
             Text(
                 text = "Powered by Лера @ RLC",
                 fontSize = 10.sp,
                 fontWeight = FontWeight.Normal,
+                fontStyle = FontStyle.Italic,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(bottom = 32.dp)
             )
