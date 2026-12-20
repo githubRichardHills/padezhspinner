@@ -99,6 +99,17 @@ fun PadezhSpinnerScreen() {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
+            // This is the title line
+            Text(
+                text = "Падеж Спиннер",
+                fontSize = 28.sp,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(bottom = 32.dp)
+            )
+
+            // END of title line
+        
         if (isLandscape) {
             // LANDSCAPE: 3 spinners side-by-side in a Row
             Row(
