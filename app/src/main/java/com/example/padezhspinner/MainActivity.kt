@@ -105,10 +105,18 @@ fun PadezhSpinnerScreen() {
                 fontSize = 28.sp,
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center,
+                modifier = Modifier.padding(bottom = 8.dp)
+            )
+
+            Text(
+                text = "Powered by Лера @ RLC",
+                fontSize = 10.sp,
+                fontWeight = FontWeight.Normal,
+                textAlign = TextAlign.Center,
                 modifier = Modifier.padding(bottom = 32.dp)
             )
 
-            // END of title line
+            
         
         if (isLandscape) {
             // LANDSCAPE: 3 spinners side-by-side in a Row
