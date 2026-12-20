@@ -117,6 +117,7 @@ fun PadezhSpinnerScreen() {
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(bottom = 1.dp)
             )
+            
             Text(
                 text = "Выпиши эти слова во всех падежах, в единственном и множественном числе",
                 fontSize = 17.sp,
@@ -126,8 +127,6 @@ fun PadezhSpinnerScreen() {
                 modifier = Modifier.padding(bottom = 32.dp)
             )
 
-            
-        
         if (isLandscape) {
             // LANDSCAPE: 3 spinners side-by-side in a Row
             Row(
