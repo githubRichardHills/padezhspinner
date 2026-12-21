@@ -48,18 +48,33 @@ class MainActivity : ComponentActivity() {
 fun PadezhSpinnerScreen() {
     // Word pools
     val firstWords = listOf(
+        // Tier 1: Possessives (Mixed / Special Endings & Invariables)
+        // All words indicating ownership, split between those with special short/soft-style endings and the invariable 3rd-person forms.
         "мой",
         "твой",
         "свой",
         "наш",
         "ваш",
-        "чей",
+        "его́/её/их",
+        // Tier 2: Special / Irregular Pronominal Declensions
+        // High-frequency determiners that do not follow standard adjective endings and each have unique stem or vowel quirks you have to memorize individually.
         "э́тот",
         "тот",
         "весь",
-        "ка́ждый",
+        "оди́н",
+        "сам",
+        "чей",
+        // Tier 3: Standard Adjective Endings — Question & Clause Connectors
+        // Words that decline 100% like normal hard-stem adjectives (with standard velar spelling rule adjustments on к), used to ask questions, point out qualities, or link clauses.
+        "како́й",
         "тако́й",
-        "оди́н"
+        "кото́рый",
+        // Tier 4: Standard Adjective Endings — Quantifiers & Contrast
+        // Words that also follow 100% standard adjective endings, used to express distribution, free choice, or distinction.
+        "ка́ждый",
+        "любо́й",
+        "друго́й",
+        "са́мый"
     )
     val secondWords = listOf(
         "но́вый",
