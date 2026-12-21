@@ -77,13 +77,20 @@ fun PadezhSpinnerScreen() {
         "са́мый"
     )
     val secondWords = listOf(
-        "но́вый", // Hard, stem-stressed
-        "просто́й", // Hard, ending-stressed
-        "си́ний", // Soft (all stem-stressed)
-        "ру́сский", // Velar, stem-stressed
-        "плохо́й", // Velar, ending-stressed
-        "хоро́ший", // Sibilant, stem-stressed
-        "большо́й" // Sibilant, ending-stressed
+        // Hard, stem-stressed
+        "но́вый", 
+        // Hard, ending-stressed
+        "просто́й", 
+        // Soft (all stem-stressed)
+        "си́ний", 
+        // Velar, stem-stressed
+        "ру́сский", 
+        // Velar, ending-stressed
+        "плохо́й", 
+        // Sibilant, stem-stressed
+        "хоро́ший", 
+        // Sibilant, ending-stressed
+        "большо́й" 
     )
     val thirdWords = listOf(
         "биле́т/кот",
