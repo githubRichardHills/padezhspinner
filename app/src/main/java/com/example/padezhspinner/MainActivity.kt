@@ -277,12 +277,12 @@ fun WordSpinnerReel(
     ) {
         Text(
             text = title,
-            fontSize = 13.sp,
-            fontWeight = FontWeight.SemiBold,
+            fontSize = 8.sp,
+            fontWeight = FontWeight.Normal,
             color = MaterialTheme.colorScheme.primary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(bottom = 4.dp)
+            modifier = Modifier.padding(bottom = 1.dp)
         )
 
         // 3. Change `modifier` to `Modifier.fillMaxWidth()` on the inner Box
