@@ -228,6 +228,7 @@ fun PadezhSpinnerScreen() {
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun WordSpinnerReel(
+    title: String, // <-- 1. Add the title parameter
     words: List<String>,
     spinTrigger: Int,
     extraSpins: Int,
@@ -237,7 +238,6 @@ fun WordSpinnerReel(
     val itemHeight = 44.dp
     val totalItems = Int.MAX_VALUE
 
-    // Align initial index so that the CENTER row (firstVisibleItemIndex + 1) displays index 0 ("мой", "но́вый", "биле́т/кот")
     val initialIndex = remember(words) {
         val mid = totalItems / 2
         val alignedToZero = mid - (mid % words.size)
@@ -247,7 +247,6 @@ fun WordSpinnerReel(
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = initialIndex)
     val snapBehavior = rememberSnapFlingBehavior(lazyListState = listState)
 
-    // Determine which item index is currently in the middle slot
     val centerIndex by remember {
         derivedStateOf {
             listState.firstVisibleItemIndex + 1
@@ -265,54 +264,70 @@ fun WordSpinnerReel(
         }
     }
 
-    // Container is 3x itemHeight (132.dp) to show Previous, Active Center, and Next words
-    Box(
-        modifier = modifier
-            .height(itemHeight * 3)
-            .clip(RoundedCornerShape(12.dp))
-            .background(MaterialTheme.colorScheme.surfaceVariant)
-            .border(2.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(12.dp)),
-        contentAlignment = Alignment.Center
+    // 2. Wrap the title and the spinner Box in a Column
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        // Highlight band behind the active center word
+        Text(
+            text = title,
+            fontSize = 13.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.primary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(bottom = 4.dp)
+        )
+
+        // 3. Change `modifier` to `Modifier.fillMaxWidth()` on the inner Box
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(itemHeight)
-                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f))
-                .border(
-                    width = 1.dp,
-                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)
-                )
-        )
-
-        LazyColumn(
-            state = listState,
-            flingBehavior = snapBehavior, // Snaps cleanly into alignment when manually dragged
-            userScrollEnabled = true,
-            modifier = Modifier.fillMaxSize()
+                .height(itemHeight * 3)
+                .clip(RoundedCornerShape(12.dp))
+                .background(MaterialTheme.colorScheme.surfaceVariant)
+                .border(2.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(12.dp)),
+            contentAlignment = Alignment.Center
         ) {
-            items(totalItems) { index ->
-                val word = words[index % words.size]
-                val isCenter = index == centerIndex
-
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(itemHeight)
-                        .padding(horizontal = 8.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = word,
-                        fontSize = if (isCenter) 20.sp else 16.sp,
-                        fontWeight = if (isCenter) FontWeight.Bold else FontWeight.Normal,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.alpha(if (isCenter) 1f else 0.35f)
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(itemHeight)
+                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f))
+                    .border(
+                        width = 1.dp,
+                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)
                     )
+            )
+
+            LazyColumn(
+                state = listState,
+                flingBehavior = snapBehavior,
+                userScrollEnabled = true,
+                modifier = Modifier.fillMaxSize()
+            ) {
+                items(totalItems) { index ->
+                    val word = words[index % words.size]
+                    val isCenter = index == centerIndex
+
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(itemHeight)
+                            .padding(horizontal = 8.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = word,
+                            fontSize = if (isCenter) 20.sp else 16.sp,
+                            fontWeight = if (isCenter) FontWeight.Bold else FontWeight.Normal,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.alpha(if (isCenter) 1f else 0.35f)
+                        )
+                    }
                 }
             }
         }
