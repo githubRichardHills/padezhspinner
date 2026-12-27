@@ -142,7 +142,7 @@ fun PadezhSpinnerScreen() {
             
             Text(
                 text = "Выпиши эти слова во всех падежах, в единственном и множественном числе",
-                fontSize = 15.sp,
+                fontSize = 13.sp,
                 fontWeight = FontWeight.Normal,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(bottom = 32.dp)
@@ -277,7 +277,7 @@ fun WordSpinnerReel(
     ) {
         Text(
             text = title,
-            fontSize = 8.sp,
+            fontSize = 9.sp,
             fontWeight = FontWeight.Normal,
             color = MaterialTheme.colorScheme.primary,
             maxLines = 1,
