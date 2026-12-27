@@ -161,21 +161,21 @@ fun PadezhSpinnerScreen() {
                     title = "местоимение (determiner)",
                     words = firstWords,
                     spinTrigger = spinTrigger,
-                    extraSpins = 25,
+                    extraSpins = 0,
                     modifier = Modifier.weight(0.85f)
                 )
                 WordSpinnerReel(
                     title = "прилагательное (adjective)",
                     words = secondWords,
                     spinTrigger = spinTrigger,
-                    extraSpins = 55,
+                    extraSpins = 20,
                     modifier = Modifier.weight(1f)
                 )
                 WordSpinnerReel(
                     title = "существительное (noun [inanimate/animate])",
                     words = thirdWords,
                     spinTrigger = spinTrigger,
-                    extraSpins = 85,
+                    extraSpins = 40,
                     onSpinComplete = { isSpinning = false },
                     modifier = Modifier.weight(1.35f)
                 )
@@ -193,21 +193,21 @@ fun PadezhSpinnerScreen() {
                     title = "местоимение (determiner)",
                     words = firstWords,
                     spinTrigger = spinTrigger,
-                    extraSpins = 25,
+                    extraSpins = 0,
                     modifier = Modifier.fillMaxWidth()
                 )
                 WordSpinnerReel(
                     title = "прилагательное (adjective)",
                     words = secondWords,
                     spinTrigger = spinTrigger,
-                    extraSpins = 55,
+                    extraSpins = 20,
                     modifier = Modifier.fillMaxWidth()
                 )
                 WordSpinnerReel(
                     title = "существительное (noun [inanimate/animate])",
                     words = thirdWords,
                     spinTrigger = spinTrigger,
-                    extraSpins = 85,
+                    extraSpins = 40,
                     onSpinComplete = { isSpinning = false },
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -262,7 +262,7 @@ fun WordSpinnerReel(
     LaunchedEffect(spinTrigger) {
         if (spinTrigger > 0) {
             val currentIndex = listState.firstVisibleItemIndex
-            val randomOffset = Random.nextInt(words.size)
+            val randomOffset = Random.nextInt(words.size) + 160
             val targetIndex = currentIndex + extraSpins + randomOffset
 
             listState.animateScrollToItem(targetIndex)
