@@ -223,7 +223,7 @@ fun PadezhSpinnerScreen() {
             enabled = !isSpinning,
             modifier = Modifier
                 .width(160.dp)
-                .height(56.dp)
+                .height(50.dp)
         ) {
             Text(text = "Вращать", fontSize = 20.sp)
         }
@@ -241,7 +241,7 @@ fun WordSpinnerReel(
     modifier: Modifier = Modifier,
     onSpinComplete: (() -> Unit)? = null
 ) {
-    val itemHeight = 44.dp
+    val itemHeight = 40.dp
     val totalItems = Int.MAX_VALUE
 
     val initialIndex = remember(words) {
@@ -277,7 +277,7 @@ fun WordSpinnerReel(
     ) {
         Text(
             text = title,
-            fontSize = 9.sp,
+            fontSize = 10.sp,
             fontWeight = FontWeight.Normal,
             color = MaterialTheme.colorScheme.primary,
             maxLines = 1,
@@ -325,7 +325,7 @@ fun WordSpinnerReel(
                     ) {
                         Text(
                             text = word,
-                            fontSize = if (isCenter) 20.sp else 16.sp,
+                            fontSize = if (isCenter) 20.sp else 12.sp,
                             fontWeight = if (isCenter) FontWeight.Bold else FontWeight.Normal,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center,
