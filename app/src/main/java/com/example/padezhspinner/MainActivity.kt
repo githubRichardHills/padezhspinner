@@ -145,7 +145,7 @@ fun PadezhSpinnerScreen() {
                 fontSize = 13.sp,
                 fontWeight = FontWeight.Normal,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.padding(bottom = 32.dp)
+                modifier = Modifier.padding(bottom = 16.dp)
             )
 
         if (isLandscape) {
@@ -153,7 +153,7 @@ fun PadezhSpinnerScreen() {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(bottom = 24.dp),
+                    .padding(bottom = 16.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -161,21 +161,21 @@ fun PadezhSpinnerScreen() {
                     title = "местоимение (determiner)",
                     words = firstWords,
                     spinTrigger = spinTrigger,
-                    extraSpins = 15,
+                    extraSpins = 25,
                     modifier = Modifier.weight(0.85f)
                 )
                 WordSpinnerReel(
                     title = "прилагательное (adjective)",
                     words = secondWords,
                     spinTrigger = spinTrigger,
-                    extraSpins = 25,
+                    extraSpins = 55,
                     modifier = Modifier.weight(1f)
                 )
                 WordSpinnerReel(
                     title = "существительное (noun [inanimate/animate])",
                     words = thirdWords,
                     spinTrigger = spinTrigger,
-                    extraSpins = 35,
+                    extraSpins = 85,
                     onSpinComplete = { isSpinning = false },
                     modifier = Modifier.weight(1.35f)
                 )
@@ -193,21 +193,21 @@ fun PadezhSpinnerScreen() {
                     title = "местоимение (determiner)",
                     words = firstWords,
                     spinTrigger = spinTrigger,
-                    extraSpins = 15,
+                    extraSpins = 25,
                     modifier = Modifier.fillMaxWidth()
                 )
                 WordSpinnerReel(
                     title = "прилагательное (adjective)",
                     words = secondWords,
                     spinTrigger = spinTrigger,
-                    extraSpins = 25,
+                    extraSpins = 55,
                     modifier = Modifier.fillMaxWidth()
                 )
                 WordSpinnerReel(
                     title = "существительное (noun [inanimate/animate])",
                     words = thirdWords,
                     spinTrigger = spinTrigger,
-                    extraSpins = 35,
+                    extraSpins = 85,
                     onSpinComplete = { isSpinning = false },
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -223,7 +223,7 @@ fun PadezhSpinnerScreen() {
             enabled = !isSpinning,
             modifier = Modifier
                 .width(160.dp)
-                .height(50.dp)
+                .height(54.dp)
         ) {
             Text(text = "Вращать", fontSize = 20.sp)
         }
