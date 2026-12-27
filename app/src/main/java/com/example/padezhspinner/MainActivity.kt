@@ -190,18 +190,21 @@ fun PadezhSpinnerScreen() {
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 WordSpinnerReel(
+                    title = "местоимение (determiner)",
                     words = firstWords,
                     spinTrigger = spinTrigger,
                     extraSpins = 15,
                     modifier = Modifier.fillMaxWidth()
                 )
                 WordSpinnerReel(
+                    title = "прилагательное (adjective)",
                     words = secondWords,
                     spinTrigger = spinTrigger,
                     extraSpins = 25,
                     modifier = Modifier.fillMaxWidth()
                 )
                 WordSpinnerReel(
+                    title = "существительное (noun [inanimate/animate])",
                     words = thirdWords,
                     spinTrigger = spinTrigger,
                     extraSpins = 35,
