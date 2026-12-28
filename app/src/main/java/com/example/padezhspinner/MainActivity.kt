@@ -246,7 +246,7 @@ fun WordSpinnerReel(
     words: List<String>,
     spinTrigger: Int,
     extraSpins: Int,
-    durationMillis: Int, // <-- =1800 gave an Exact duration per spin
+    durationMillis: Int = 1, // <-- 1800 gave an Exact duration per spin
     modifier: Modifier = Modifier,
     onSpinComplete: (() -> Unit)? = null
 ) {
