@@ -173,7 +173,7 @@ fun PadezhSpinnerScreen() {
                     words = firstWords,
                     spinTrigger = spinTrigger,
                     extraSpins = 1,
-                    durationMillis = 1500,
+                    // durationMillis = 1500,
                     modifier = Modifier.weight(0.85f)
                 )
                 WordSpinnerReel(
@@ -181,7 +181,7 @@ fun PadezhSpinnerScreen() {
                     words = secondWords,
                     spinTrigger = spinTrigger,
                     extraSpins = 13,
-                    durationMillis = 1800,
+                    // durationMillis = 1800,
                     modifier = Modifier.weight(1f)
                 )
                 WordSpinnerReel(
@@ -189,7 +189,7 @@ fun PadezhSpinnerScreen() {
                     words = thirdWords,
                     spinTrigger = spinTrigger,
                     extraSpins = 8,
-                    durationMillis = 2100,
+                    // durationMillis = 2100,
                     onSpinComplete = { isSpinning = false },
                     modifier = Modifier.weight(1.35f)
                 )
@@ -208,7 +208,7 @@ fun PadezhSpinnerScreen() {
                     words = firstWords,
                     spinTrigger = spinTrigger,
                     extraSpins = 1,
-                    durationMillis = 1500,
+                    // durationMillis = 1500,
                     modifier = Modifier.fillMaxWidth()
                 )
                 WordSpinnerReel(
@@ -216,7 +216,7 @@ fun PadezhSpinnerScreen() {
                     words = secondWords,
                     spinTrigger = spinTrigger,
                     extraSpins = 13,
-                    durationMillis = 1800,
+                    // durationMillis = 1800,
                     modifier = Modifier.fillMaxWidth()
                 )
                 WordSpinnerReel(
@@ -224,7 +224,7 @@ fun PadezhSpinnerScreen() {
                     words = thirdWords,
                     spinTrigger = spinTrigger,
                     extraSpins = 8,
-                    durationMillis = 2100,
+                    // durationMillis = 2100,
                     onSpinComplete = { isSpinning = false },
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -254,7 +254,7 @@ fun WordSpinnerReel(
     words: List<String>,
     spinTrigger: Int,
     extraSpins: Int,
-    durationMillis: Int, // <-- = 1800 gave an Exact duration per spin
+    durationMillis: Int = 1800, // <-- gave an Exact duration per spin
     modifier: Modifier = Modifier,
     onSpinComplete: (() -> Unit)? = null
 ) {
