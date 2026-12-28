@@ -81,6 +81,7 @@ fun PadezhSpinnerScreen() {
         "любо́й",
         "друго́й",
         "са́мый"
+        // 19 in total
     )
     val secondWords = listOf(
         // Hard, stem-stressed
@@ -97,20 +98,24 @@ fun PadezhSpinnerScreen() {
         "хоро́ший", 
         // Sibilant, ending-stressed
         "большо́й" 
+        // 7 in total
     )
     val thirdWords = listOf(
         "зал/кот",
         "ключ/врач",
         "музе́й/геро́й",
         "рубль/царь",
+        
         "ме́сто",
         "мо́ре",
         "зда́ние",
         "и́мя",
+        
         "ви́за/ма́ма",
         "во́ля/тётя",
         "ли́ния/бе́стия", 
         "сеть/моль"
+        // 12 in total
     )
 
     // Controls when a spin happens and tracks if reels are currently moving
@@ -167,24 +172,24 @@ fun PadezhSpinnerScreen() {
                     title = "местоимение (determiner)",
                     words = firstWords,
                     spinTrigger = spinTrigger,
-                    extraSpins = 1500,
-                    // durationMillis = 1500,
+                    extraSpins = 1,
+                    durationMillis = 1500,
                     modifier = Modifier.weight(0.85f)
                 )
                 WordSpinnerReel(
                     title = "прилагательное (adjective)",
                     words = secondWords,
                     spinTrigger = spinTrigger,
-                    extraSpins = 1800,
-                    // durationMillis = 1800,
+                    extraSpins = 13,
+                    durationMillis = 1800,
                     modifier = Modifier.weight(1f)
                 )
                 WordSpinnerReel(
                     title = "существительное (noun [inanimate/animate])",
                     words = thirdWords,
                     spinTrigger = spinTrigger,
-                    extraSpins = 2100,
-                    // durationMillis = 2100
+                    extraSpins = 8,
+                    durationMillis = 2100
                     onSpinComplete = { isSpinning = false },
                     modifier = Modifier.weight(1.35f)
                 )
@@ -202,21 +207,24 @@ fun PadezhSpinnerScreen() {
                     title = "местоимение (determiner)",
                     words = firstWords,
                     spinTrigger = spinTrigger,
-                    extraSpins = 0,
+                    extraSpins = 1,
+                    durationMillis = 1500,
                     modifier = Modifier.fillMaxWidth()
                 )
                 WordSpinnerReel(
                     title = "прилагательное (adjective)",
                     words = secondWords,
                     spinTrigger = spinTrigger,
-                    extraSpins = 70,
+                    extraSpins = 13,
+                    durationMillis = 1800,
                     modifier = Modifier.fillMaxWidth()
                 )
                 WordSpinnerReel(
                     title = "существительное (noun [inanimate/animate])",
                     words = thirdWords,
                     spinTrigger = spinTrigger,
-                    extraSpins = 140,
+                    extraSpins = 8,
+                    durationMillis = 2100,
                     onSpinComplete = { isSpinning = false },
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -246,7 +254,7 @@ fun WordSpinnerReel(
     words: List<String>,
     spinTrigger: Int,
     extraSpins: Int,
-    durationMillis: Int = 1, // <-- 1800 gave an Exact duration per spin
+    durationMillis: Int, // <-- = 1800 gave an Exact duration per spin
     modifier: Modifier = Modifier,
     onSpinComplete: (() -> Unit)? = null
 ) {
