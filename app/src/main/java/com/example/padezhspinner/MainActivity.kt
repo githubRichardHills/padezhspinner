@@ -281,13 +281,13 @@ fun WordSpinnerReel(
     LaunchedEffect(spinTrigger) {
         if (spinTrigger > 0) {
             val randomOffset = Random.nextInt(words.size)
-            val itemsToScroll = randomOffset  // = extraSpins + randomOffset
+            val itemsToScroll = extraSpins + randomOffset
             val distancePx = itemsToScroll * itemHeightPx
 
             listState.animateScrollBy(
                 value = distancePx,
                 animationSpec = tween(
-                    durationMillis = extraSpins,
+                    durationMillis = durationMillis,
                     easing = FastOutSlowInEasing
                 )
             )
