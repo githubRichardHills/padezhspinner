@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -282,51 +283,79 @@ fun WordSpinnerReel(
     val itemHeightPx = with(density) { itemHeight.toPx() }
     val totalItems = Int.MAX_VALUE
 
-    // Start with targetWordIndex already centered (survives rotation!)
+
+
+
+
+
+
+
+    // Start with targetWordIndex already centered
     val initialIndex = remember(words) {
         val mid = totalItems / 2
         val alignedToZero = mid - (mid % words.size)
-
         alignedToZero + targetWordIndex - 1
-}
-val listState = rememberLazyListState(initialFirstVisibleItemIndex = initialIndex)
-val snapBehavior = rememberSnapFlingBehavior(lazyListState = listState)
-val centerIndex by remember {
-derivedStateOf {
-listState.firstVisibleItemIndex + 1
-}
-}
-// Report the centered word whenever manual scrolling settles
-LaunchedEffect(listState) {
-snapshotFlow { listState.isScrollInProgress }
-.collect { isScrolling ->
-if (!isScrolling) {
-val settledCenter = listState.firstVisibleItemIndex +
-if (listState.firstVisibleItemScrollOffset > itemHeightPx / 2f) 2 else 1
-onWordSelected(settledCenter % words.size)
-}
-}
-}
-// Handle automated spin animation
-LaunchedEffect(spinTrigger) {
-if (spinTrigger > lastHandledTrigger) {
-val currentWordIndex = (listState.firstVisibleItemIndex + 1) % words.size
-val stepsToTarget = (targetWordIndex - currentWordIndex + words.size) % words.size
-val itemsToScroll = (extraSpins * words.size) + stepsToTarget
-val distancePx = itemsToScroll * itemHeightPx
-listState.animateScrollBy(
-value = distancePx,
-animationSpec = tween(
-durationMillis = durationMillis,
-easing = FastOutSlowInEasing
-)
-)
-val snappedIndex = listState.firstVisibleItemIndex +
-if (listState.firstVisibleItemScrollOffset > itemHeightPx / 2f) 1 else 0
-listState.scrollToItem(snappedIndex)
-onSpinComplete?.invoke()
-}
-}
+    }
+
+    // Use remember (not rememberLazyListState) so rotation uses initialIndex instead of stale scroll state
+    val listState = remember { LazyListState(firstVisibleItemIndex = initialIndex) }
+    val snapBehavior = rememberSnapFlingBehavior(lazyListState = listState)
+
+    val centerIndex by remember {
+        derivedStateOf {
+            listState.firstVisibleItemIndex + 1
+        }
+    }
+
+    var isAutoSpinning by remember { mutableStateOf(false) }
+
+    // Report the centered word ONLY when manual user scrolling settles
+    LaunchedEffect(listState) {
+        var wasScrolling = false
+        snapshotFlow { listState.isScrollInProgress }
+            .collect { isScrolling ->
+                if (isScrolling) {
+                    wasScrolling = true
+                } else if (wasScrolling) {
+                    wasScrolling = false
+                    if (!isAutoSpinning) {
+                        val settledCenter = listState.firstVisibleItemIndex +
+                            if (listState.firstVisibleItemScrollOffset > itemHeightPx / 2f) 2 else 1
+                        onWordSelected(settledCenter % words.size)
+                    }
+                }
+            }
+    }
+
+    // Handle automated spin animation
+    LaunchedEffect(spinTrigger) {
+        if (spinTrigger > lastHandledTrigger) {
+            isAutoSpinning = true
+            try {
+                val currentWordIndex = (listState.firstVisibleItemIndex + 1) % words.size
+                val stepsToTarget = (targetWordIndex - currentWordIndex + words.size) % words.size
+                val itemsToScroll = (extraSpins * words.size) + stepsToTarget
+                val distancePx = itemsToScroll * itemHeightPx
+
+                listState.animateScrollBy(
+                    value = distancePx,
+                    animationSpec = tween(
+                        durationMillis = durationMillis,
+                        easing = FastOutSlowInEasing
+                    )
+                )
+
+                val snappedIndex = listState.firstVisibleItemIndex +
+                    if (listState.firstVisibleItemScrollOffset > itemHeightPx / 2f) 1 else 0
+                listState.scrollToItem(snappedIndex)
+            } finally {
+                isAutoSpinning = false
+                onSpinComplete?.invoke()
+            }
+        }
+    }
+
+
 Column(
 modifier = modifier,
 horizontalAlignment = Alignment.CenterHorizontally
@@ -349,7 +378,8 @@ modifier = Modifier
 .border(2.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(12.dp)),
 contentAlignment = Alignment.Center
 ) {
-// Center highlight band
+
+    // Center highlight band
 Box(
 modifier = Modifier
 .fillMaxWidth()
