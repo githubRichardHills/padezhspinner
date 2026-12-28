@@ -167,21 +167,23 @@ fun PadezhSpinnerScreen() {
                     title = "местоимение (determiner)",
                     words = firstWords,
                     spinTrigger = spinTrigger,
-                    extraSpins = 0,
+                    // extraSpins = 0,
                     modifier = Modifier.weight(0.85f)
                 )
                 WordSpinnerReel(
                     title = "прилагательное (adjective)",
                     words = secondWords,
                     spinTrigger = spinTrigger,
-                    extraSpins = 200,
+                    // extraSpins = 200,
+                    durationMillis = durationMillis + 200
                     modifier = Modifier.weight(1f)
                 )
                 WordSpinnerReel(
                     title = "существительное (noun [inanimate/animate])",
                     words = thirdWords,
                     spinTrigger = spinTrigger,
-                    extraSpins = 400,
+                    // extraSpins = 400,
+                    durationMillis = durationMillis + 400
                     onSpinComplete = { isSpinning = false },
                     modifier = Modifier.weight(1.35f)
                 )
@@ -269,7 +271,7 @@ fun WordSpinnerReel(
 
     LaunchedEffect(spinTrigger) {
         if (spinTrigger > 0) {
-            val randomOffset = Random.nextInt(words.size) + 60
+            val randomOffset = Random.nextInt(words.size)
             val itemsToScroll = extraSpins + randomOffset
             val distancePx = itemsToScroll * itemHeightPx
 
