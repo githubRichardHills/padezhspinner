@@ -59,6 +59,7 @@ fun PadezhSpinnerScreen() {
         "наш",
         "ваш",
         "его́/её/их",
+
         // Tier 2: Special / Irregular Pronominal Declensions
         "э́тот",
         "тот",
@@ -66,16 +67,19 @@ fun PadezhSpinnerScreen() {
         "оди́н",
         "сам",
         "чей",
+
         // Tier 3: Standard Adjective Endings — Question & Clause Connectors
         "како́й",
         "тако́й",
         "кото́рый",
+
         // Tier 4: Standard Adjective Endings — Quantifiers & Contrast
         "ка́ждый",
         "любо́й",
         "друго́й",
         "са́мый"
     )
+
     val secondWords = listOf(
         "но́вый",
         "просто́й",
@@ -85,6 +89,7 @@ fun PadezhSpinnerScreen() {
         "хоро́ший",
         "большо́й"
     )
+
     val thirdWords = listOf(
         "зал/кот",
         "ключ/врач",
@@ -160,7 +165,7 @@ fun PadezhSpinnerScreen() {
                     targetWordIndex = firstTargetIndex,
                     onWordSelected = { firstTargetIndex = it },
                     spinTrigger = spinTrigger,
-                    lastHandledTrigger = lastHandledTrigger, // <-- Pass this
+                    lastHandledTrigger = lastHandledTrigger,
                     extraSpins = 2,
                     modifier = Modifier.weight(0.85f)
                 )
@@ -171,7 +176,7 @@ fun PadezhSpinnerScreen() {
                     targetWordIndex = secondTargetIndex,
                     onWordSelected = { secondTargetIndex = it },
                     spinTrigger = spinTrigger,
-                    lastHandledTrigger = lastHandledTrigger, // <-- Pass this
+                    lastHandledTrigger = lastHandledTrigger,
                     extraSpins = 4,
                     modifier = Modifier.weight(1f)
                 )
@@ -182,15 +187,14 @@ fun PadezhSpinnerScreen() {
                     targetWordIndex = thirdTargetIndex,
                     onWordSelected = { thirdTargetIndex = it },
                     spinTrigger = spinTrigger,
-                    lastHandledTrigger = lastHandledTrigger, // <-- Pass this
+                    lastHandledTrigger = lastHandledTrigger,
                     extraSpins = 3,
                     onSpinComplete = {
-                        lastHandledTrigger = spinTrigger // <-- Mark spin as done
+                        lastHandledTrigger = spinTrigger
                         isSpinning = false
                     },
                     modifier = Modifier.weight(1.35f)
                 )
-
             }
         } else {
             // PORTRAIT: 3 spinners stacked vertically in a Column
@@ -207,9 +211,9 @@ fun PadezhSpinnerScreen() {
                     targetWordIndex = firstTargetIndex,
                     onWordSelected = { firstTargetIndex = it },
                     spinTrigger = spinTrigger,
-                    lastHandledTrigger = lastHandledTrigger, // <-- Pass this
+                    lastHandledTrigger = lastHandledTrigger,
                     extraSpins = 2,
-                    modifier = Modifier.weight(0.85f)
+                    modifier = Modifier.fillMaxWidth()
                 )
 
                 WordSpinnerReel(
@@ -218,9 +222,9 @@ fun PadezhSpinnerScreen() {
                     targetWordIndex = secondTargetIndex,
                     onWordSelected = { secondTargetIndex = it },
                     spinTrigger = spinTrigger,
-                    lastHandledTrigger = lastHandledTrigger, // <-- Pass this
+                    lastHandledTrigger = lastHandledTrigger,
                     extraSpins = 4,
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.fillMaxWidth()
                 )
 
                 WordSpinnerReel(
@@ -229,15 +233,14 @@ fun PadezhSpinnerScreen() {
                     targetWordIndex = thirdTargetIndex,
                     onWordSelected = { thirdTargetIndex = it },
                     spinTrigger = spinTrigger,
-                    lastHandledTrigger = lastHandledTrigger, // <-- Pass this
+                    lastHandledTrigger = lastHandledTrigger,
                     extraSpins = 3,
                     onSpinComplete = {
-                        lastHandledTrigger = spinTrigger // <-- Mark spin as done
+                        lastHandledTrigger = spinTrigger
                         isSpinning = false
                     },
-                    modifier = Modifier.weight(1.35f)
+                    modifier = Modifier.fillMaxWidth()
                 )
-
             }
         }
 
@@ -268,106 +271,126 @@ fun WordSpinnerReel(
     targetWordIndex: Int,
     onWordSelected: (Int) -> Unit,
     spinTrigger: Int,
-    lastHandledTrigger: Int, // <-- Add parameter
+    lastHandledTrigger: Int,
     extraSpins: Int,
     durationMillis: Int = 1800,
     modifier: Modifier = Modifier,
     onSpinComplete: (() -> Unit)? = null
 ) {
-    // ... keep itemHeight, initialIndex, listState, snapBehavior, centerIndex ...
+    val itemHeight = 40.dp
+    val density = LocalDensity.current
+    val itemHeightPx = with(density) { itemHeight.toPx() }
+    val totalItems = Int.MAX_VALUE
 
-    // DELETE: var lastHandledTrigger by rememberSaveable { mutableIntStateOf(spinTrigger) }
+    // Start with targetWordIndex already centered (survives rotation!)
+    val initialIndex = remember(words) {
+        val mid = totalItems / 2
+        val alignedToZero = mid - (mid % words.size)
 
-    // ... keep snapshotFlow block ...
-
-    // Handle automated spin animation
-    LaunchedEffect(spinTrigger) {
-        if (spinTrigger > lastHandledTrigger) {
-            val currentWordIndex = (listState.firstVisibleItemIndex + 1) % words.size
-            val stepsToTarget = (targetWordIndex - currentWordIndex + words.size) % words.size
-            val itemsToScroll = (extraSpins * words.size) + stepsToTarget
-            val distancePx = itemsToScroll * itemHeightPx
-
-            listState.animateScrollBy(
-                value = distancePx,
-                animationSpec = tween(
-                    durationMillis = durationMillis,
-                    easing = FastOutSlowInEasing
-                )
-            )
-
-            val snappedIndex = listState.firstVisibleItemIndex +
-                if (listState.firstVisibleItemScrollOffset > itemHeightPx / 2f) 1 else 0
-            listState.scrollToItem(snappedIndex)
-
-            onSpinComplete?.invoke()
-        }
-    }
-
-
-
-    Column(
-        modifier = modifier,
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Text(
-            text = title,
-            fontSize = 10.sp,
-            fontWeight = FontWeight.Normal,
-            color = MaterialTheme.colorScheme.primary,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(bottom = 1.dp)
-        )
-        Box(
-            modifier = Modifier
-            .fillMaxWidth()
-            .height(itemHeight * 3)
-            .clip(RoundedCornerShape(12.dp))
-            .background(MaterialTheme.colorScheme.surfaceVariant)
-            .border(2.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(12.dp)),
-            contentAlignment = Alignment.Center
-        ) {
-            Box(    
-                modifier = Modifier
-                .fillMaxWidth()
-                .height(itemHeight)
-                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f))
-                .border(
-                width = 1.dp,
-                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)
-                )
-            )
-
-            LazyColumn(
-                state = listState,
-                flingBehavior = snapBehavior,
-                userScrollEnabled = true,
-                modifier = Modifier.fillMaxSize()
-            ) {
-                items(totalItems) { index ->
-                    val word = words[index % words.size]
-                    val isCenter = index == centerIndex
-                    Box(
-                        modifier = Modifier
-                        .fillMaxWidth()
-                        .height(itemHeight)
-                        .padding(horizontal = 8.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                    Text(
-                        text = word,
-                        fontSize = if (isCenter) 20.sp else 12.sp,
-                        fontWeight = if (isCenter) FontWeight.Bold else FontWeight.Normal,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.alpha(if (isCenter) 1f else 0.35f)
-                    )
-                    }
-                }
-            }
-        }
-    }
+        alignedToZero + targetWordIndex - 1
 }
+val listState = rememberLazyListState(initialFirstVisibleItemIndex = initialIndex)
+val snapBehavior = rememberSnapFlingBehavior(lazyListState = listState)
+val centerIndex by remember {
+derivedStateOf {
+listState.firstVisibleItemIndex + 1
+}
+}
+// Report the centered word whenever manual scrolling settles
+LaunchedEffect(listState) {
+snapshotFlow { listState.isScrollInProgress }
+.collect { isScrolling ->
+if (!isScrolling) {
+val settledCenter = listState.firstVisibleItemIndex +
+if (listState.firstVisibleItemScrollOffset > itemHeightPx / 2f) 2 else 1
+onWordSelected(settledCenter % words.size)
+}
+}
+}
+// Handle automated spin animation
+LaunchedEffect(spinTrigger) {
+if (spinTrigger > lastHandledTrigger) {
+val currentWordIndex = (listState.firstVisibleItemIndex + 1) % words.size
+val stepsToTarget = (targetWordIndex - currentWordIndex + words.size) % words.size
+val itemsToScroll = (extraSpins * words.size) + stepsToTarget
+val distancePx = itemsToScroll * itemHeightPx
+listState.animateScrollBy(
+value = distancePx,
+animationSpec = tween(
+durationMillis = durationMillis,
+easing = FastOutSlowInEasing
+)
+)
+val snappedIndex = listState.firstVisibleItemIndex +
+if (listState.firstVisibleItemScrollOffset > itemHeightPx / 2f) 1 else 0
+listState.scrollToItem(snappedIndex)
+onSpinComplete?.invoke()
+}
+}
+Column(
+modifier = modifier,
+horizontalAlignment = Alignment.CenterHorizontally
+) {
+Text(
+text = title,
+fontSize = 10.sp,
+fontWeight = FontWeight.Normal,
+color = MaterialTheme.colorScheme.primary,
+maxLines = 1,
+overflow = TextOverflow.Ellipsis,
+modifier = Modifier.padding(bottom = 1.dp)
+)
+Box(
+modifier = Modifier
+.fillMaxWidth()
+.height(itemHeight * 3)
+.clip(RoundedCornerShape(12.dp))
+.background(MaterialTheme.colorScheme.surfaceVariant)
+.border(2.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(12.dp)),
+contentAlignment = Alignment.Center
+) {
+// Center highlight band
+Box(
+modifier = Modifier
+.fillMaxWidth()
+.height(itemHeight)
+.background(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f))
+.border(
+width = 1.dp,
+color = MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)
+)
+)
+LazyColumn(
+state = listState,
+flingBehavior = snapBehavior,
+userScrollEnabled = true,
+modifier = Modifier.fillMaxSize()
+) {
+items(totalItems) { index ->
+val word = words[index % words.size]
+val isCenter = index == centerIndex
+Box(
+modifier = Modifier
+.fillMaxWidth()
+.height(itemHeight)
+.padding(horizontal = 8.dp),
+contentAlignment = Alignment.Center
+) {
+Text(
+text = word,
+fontSize = if (isCenter) 20.sp else 12.sp,
+fontWeight = if (isCenter) FontWeight.Bold else FontWeight.Normal,
+color = MaterialTheme.colorScheme.onSurfaceVariant,
+textAlign = TextAlign.Center,
+maxLines = 1,
+overflow = TextOverflow.Ellipsis,
+modifier = Modifier.alpha(if (isCenter) 1f else 0.35f)
+)
+}
+}
+}
+}
+}
+}
+
+        
