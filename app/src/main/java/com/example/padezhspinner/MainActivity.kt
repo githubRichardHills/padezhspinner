@@ -12,6 +12,12 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
+
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.gestures.animateScrollBy
+import androidx.compose.ui.platform.LocalDensity
+
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -168,14 +174,14 @@ fun PadezhSpinnerScreen() {
                     title = "прилагательное (adjective)",
                     words = secondWords,
                     spinTrigger = spinTrigger,
-                    extraSpins = 70,
+                    extraSpins = 200,
                     modifier = Modifier.weight(1f)
                 )
                 WordSpinnerReel(
                     title = "существительное (noun [inanimate/animate])",
                     words = thirdWords,
                     spinTrigger = spinTrigger,
-                    extraSpins = 140,
+                    extraSpins = 400,
                     onSpinComplete = { isSpinning = false },
                     modifier = Modifier.weight(1.35f)
                 )
@@ -230,18 +236,20 @@ fun PadezhSpinnerScreen() {
     }
 }
 
-
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun WordSpinnerReel(
-    title: String, // <-- 1. Add the title parameter
+    title: String,
     words: List<String>,
     spinTrigger: Int,
     extraSpins: Int,
+    durationMillis: Int = 1800, // <-- Exact duration per spin
     modifier: Modifier = Modifier,
     onSpinComplete: (() -> Unit)? = null
 ) {
     val itemHeight = 40.dp
+    val density = LocalDensity.current
+    val itemHeightPx = with(density) { itemHeight.toPx() }
     val totalItems = Int.MAX_VALUE
 
     val initialIndex = remember(words) {
@@ -261,11 +269,23 @@ fun WordSpinnerReel(
 
     LaunchedEffect(spinTrigger) {
         if (spinTrigger > 0) {
-            val currentIndex = listState.firstVisibleItemIndex
             val randomOffset = Random.nextInt(words.size) + 60
-            val targetIndex = currentIndex + extraSpins + randomOffset
+            val itemsToScroll = extraSpins + randomOffset
+            val distancePx = itemsToScroll * itemHeightPx
 
-            listState.animateScrollToItem(targetIndex)
+            listState.animateScrollBy(
+                value = distancePx,
+                animationSpec = tween(
+                    durationMillis = durationMillis,
+                    easing = FastOutSlowInEasing
+                )
+            )
+
+            // Snap to the nearest item boundary so the center word stays centered
+            val snappedIndex = listState.firstVisibleItemIndex +
+                if (listState.firstVisibleItemScrollOffset > itemHeightPx / 2f) 1 else 0
+            listState.scrollToItem(snappedIndex)
+
             onSpinComplete?.invoke()
         }
     }
