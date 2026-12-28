@@ -189,7 +189,7 @@ fun PadezhSpinnerScreen() {
                     words = thirdWords,
                     spinTrigger = spinTrigger,
                     extraSpins = 8,
-                    durationMillis = 2100
+                    durationMillis = 2100,
                     onSpinComplete = { isSpinning = false },
                     modifier = Modifier.weight(1.35f)
                 )
