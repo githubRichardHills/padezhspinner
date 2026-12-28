@@ -20,6 +20,7 @@ import androidx.compose.ui.platform.LocalDensity
 
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -119,9 +120,13 @@ fun PadezhSpinnerScreen() {
     )
 
     // Controls when a spin happens and tracks if reels are currently moving
-    var spinTrigger by remember { mutableIntStateOf(0) }
+    var spinTrigger by rememberSaveable { mutableIntStateOf(0) }
     var isSpinning by remember { mutableStateOf(false) }
-
+    
+    var firstTargetIndex by rememberSaveable { mutableIntStateOf(0) }
+    var secondTargetIndex by rememberSaveable { mutableIntStateOf(0) }
+    var thirdTargetIndex by rememberSaveable { mutableIntStateOf(0) }
+    
     // Detect screen orientation
     val configuration = LocalConfiguration.current
     val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
@@ -171,6 +176,7 @@ fun PadezhSpinnerScreen() {
                 WordSpinnerReel(
                     title = "местоимение (determiner)",
                     words = firstWords,
+                    targetWordIndex = firstTargetIndex,
                     spinTrigger = spinTrigger,
                     extraSpins = 1,
                     // durationMillis = 1500,
@@ -179,6 +185,7 @@ fun PadezhSpinnerScreen() {
                 WordSpinnerReel(
                     title = "прилагательное (adjective)",
                     words = secondWords,
+                    targetWordIndex = secondTargetIndex,
                     spinTrigger = spinTrigger,
                     extraSpins = 13,
                     // durationMillis = 1800,
@@ -187,6 +194,7 @@ fun PadezhSpinnerScreen() {
                 WordSpinnerReel(
                     title = "существительное (noun [inanimate/animate])",
                     words = thirdWords,
+                    targetWordIndex = thirdTargetIndex,
                     spinTrigger = spinTrigger,
                     extraSpins = 8,
                     // durationMillis = 2100,
@@ -206,6 +214,7 @@ fun PadezhSpinnerScreen() {
                 WordSpinnerReel(
                     title = "местоимение (determiner)",
                     words = firstWords,
+                    targetWordIndex = firstTargetIndex,
                     spinTrigger = spinTrigger,
                     extraSpins = 1,
                     // durationMillis = 1500,
@@ -214,6 +223,7 @@ fun PadezhSpinnerScreen() {
                 WordSpinnerReel(
                     title = "прилагательное (adjective)",
                     words = secondWords,
+                    targetWordIndex = secondTargetIndex,
                     spinTrigger = spinTrigger,
                     extraSpins = 13,
                     // durationMillis = 1800,
@@ -222,6 +232,7 @@ fun PadezhSpinnerScreen() {
                 WordSpinnerReel(
                     title = "существительное (noun [inanimate/animate])",
                     words = thirdWords,
+                    targetWordIndex = thirdTargetIndex,
                     spinTrigger = spinTrigger,
                     extraSpins = 8,
                     // durationMillis = 2100,
@@ -235,6 +246,9 @@ fun PadezhSpinnerScreen() {
         Button(
             onClick = {
                 isSpinning = true
+                firstTargetIndex = Random.nextInt(firstWords.size)
+                secondTargetIndex = Random.nextInt(secondWords.size)
+                thirdTargetIndex = Random.nextInt(thirdWords.size)
                 spinTrigger++
             },
             enabled = !isSpinning,
@@ -247,14 +261,17 @@ fun PadezhSpinnerScreen() {
     }
 }
 
+
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun WordSpinnerReel(
     title: String,
     words: List<String>,
+    targetWordIndex: Int, 
+    onWordSelected: (Int) -> Unit, 
     spinTrigger: Int,
     extraSpins: Int,
-    durationMillis: Int = 1800, // <-- gave an Exact duration per spin
+    durationMillis: Int = 1800,
     modifier: Modifier = Modifier,
     onSpinComplete: (() -> Unit)? = null
 ) {
@@ -263,10 +280,11 @@ fun WordSpinnerReel(
     val itemHeightPx = with(density) { itemHeight.toPx() }
     val totalItems = Int.MAX_VALUE
 
+    // Start with targetWordIndex already centered (survives rotation!)
     val initialIndex = remember(words) {
         val mid = totalItems / 2
         val alignedToZero = mid - (mid % words.size)
-        alignedToZero - 1
+        alignedToZero + targetWordIndex - 1
     }
 
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = initialIndex)
@@ -278,10 +296,39 @@ fun WordSpinnerReel(
         }
     }
 
+
+    
+    // Track the last spinTrigger handled so rotating doesn't re-trigger an old spin
+    var lastHandledTrigger by rememberSaveable { mutableIntStateOf(spinTrigger) }
+
+
+
+
+    // Report the centered word whenever manual scrolling settles
+    LaunchedEffect(listState) {
+        snapshotFlow { listState.isScrollInProgress }
+            .collect { isScrolling ->
+                if (!isScrolling) {
+                    val settledCenter = listState.firstVisibleItemIndex +
+                        if (listState.firstVisibleItemScrollOffset > itemHeightPx / 2f) 2 else 1
+                    onWordSelected(settledCenter % words.size)
+                }
+            }
+    }
+
+
+
+
+    
     LaunchedEffect(spinTrigger) {
-        if (spinTrigger > 0) {
-            val randomOffset = Random.nextInt(words.size)
-            val itemsToScroll = extraSpins + randomOffset
+        if (spinTrigger > lastHandledTrigger) {
+            lastHandledTrigger = spinTrigger
+
+            val currentWordIndex = (listState.firstVisibleItemIndex + 1) % words.size
+            // Calculate how many steps forward to reach targetWordIndex
+            val stepsToTarget = (targetWordIndex - currentWordIndex + words.size) % words.size
+            // Multiply extraSpins by words.size so extraSpins = full wheel rotations
+            val itemsToScroll = (extraSpins * words.size) + stepsToTarget
             val distancePx = itemsToScroll * itemHeightPx
 
             listState.animateScrollBy(
@@ -292,7 +339,6 @@ fun WordSpinnerReel(
                 )
             )
 
-            // Snap to the nearest item boundary so the center word stays centered
             val snappedIndex = listState.firstVisibleItemIndex +
                 if (listState.firstVisibleItemScrollOffset > itemHeightPx / 2f) 1 else 0
             listState.scrollToItem(snappedIndex)
@@ -300,7 +346,7 @@ fun WordSpinnerReel(
             onSpinComplete?.invoke()
         }
     }
-
+    
     // 2. Wrap the title and the spinner Box in a Column
     Column(
         modifier = modifier,
