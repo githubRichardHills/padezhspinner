@@ -31,6 +31,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import kotlin.random.Random
 
 class MainActivity : ComponentActivity() {
@@ -280,15 +282,10 @@ fun WordSpinnerReel(
 ) {
     val itemHeight = 40.dp
     val density = LocalDensity.current
+    val haptic = LocalHapticFeedback.current
     val itemHeightPx = with(density) { itemHeight.toPx() }
     val totalItems = Int.MAX_VALUE
-
-
-
-
-
-
-
+    
 
     // Start with targetWordIndex already centered
     val initialIndex = remember(words) {
@@ -304,6 +301,13 @@ fun WordSpinnerReel(
     val centerIndex by remember {
         derivedStateOf {
             listState.firstVisibleItemIndex + 1
+        }
+    }
+
+    // Tick softly each time a new word enters the center slot
+    LaunchedEffect(centerIndex) {
+        if (listState.isScrollInProgress) {
+            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
         }
     }
 
@@ -348,6 +352,7 @@ fun WordSpinnerReel(
                 val snappedIndex = listState.firstVisibleItemIndex +
                     if (listState.firstVisibleItemScrollOffset > itemHeightPx / 2f) 1 else 0
                 listState.scrollToItem(snappedIndex)
+                haptic.performHapticFeedback(HapticFeedbackType.LongPress)              
             } finally {
                 isAutoSpinning = false
                 onSpinComplete?.invoke()
