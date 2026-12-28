@@ -175,7 +175,7 @@ fun PadezhSpinnerScreen() {
                     words = secondWords,
                     spinTrigger = spinTrigger,
                     extraSpins = 0,
-                    durationMillis = durationMillis + 200
+                    // durationMillis = durationMillis + 200
                     modifier = Modifier.weight(1f)
                 )
                 WordSpinnerReel(
@@ -183,7 +183,7 @@ fun PadezhSpinnerScreen() {
                     words = thirdWords,
                     spinTrigger = spinTrigger,
                     extraSpins = 0,
-                    durationMillis = durationMillis + 400
+                    // durationMillis = durationMillis + 400
                     onSpinComplete = { isSpinning = false },
                     modifier = Modifier.weight(1.35f)
                 )
