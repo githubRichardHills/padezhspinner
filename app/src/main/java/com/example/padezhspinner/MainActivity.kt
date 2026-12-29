@@ -303,7 +303,7 @@ onDismiss = { activeReferenceSheet = null }
 @Composable
 fun WordSpinnerReel(
 title: String,
-words: List,
+words: List<String>,
 targetWordIndex: Int,
 onWordSelected: (Int) -> Unit,
 onTitleClick: () -> Unit,
