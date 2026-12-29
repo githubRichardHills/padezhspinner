@@ -4,6 +4,8 @@ import android.annotation.SuppressLint
 import android.content.res.Configuration
 import android.os.Bundle
 import android.view.MotionEvent
+import android.media.AudioManager
+import android.media.ToneGenerator
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.ComponentActivity
@@ -76,7 +78,6 @@ fun PadezhSpinnerScreen() {
         "э́тот",
         "тот",
         "весь",
-        "оди́н",
         "сам",
         "чей",
 
@@ -89,7 +90,8 @@ fun PadezhSpinnerScreen() {
         "ка́ждый",
         "любо́й",
         "друго́й",
-        "са́мый"
+        "са́мый",
+        "оди́н"
     )
 
     val secondWords = listOf(
@@ -317,6 +319,10 @@ onSpinComplete: (() -> Unit)? = null
 val itemHeight = 40.dp
 val density = LocalDensity.current
 val haptic = LocalHapticFeedback.current
+val toneGen = remember { ToneGenerator(AudioManager.STREAM_MUSIC, 45) } // 45 = subtle volume (0–100)
+DisposableEffect(Unit) {
+    onDispose { toneGen.release() }
+}   
 val itemHeightPx = with(density) { itemHeight.toPx() }
 val totalItems = Int.MAX_VALUE
 val linkBlue = Color(0xFF1A73E8)
@@ -338,6 +344,7 @@ listState.firstVisibleItemIndex + 1
 LaunchedEffect(centerIndex) {
 if (listState.isScrollInProgress) {
 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+toneGen.startTone(ToneGenerator.TONE_PROP_BEEP, 15) // 15ms crisp tick
 }
 }
 var isAutoSpinning by remember { mutableStateOf(false) }
