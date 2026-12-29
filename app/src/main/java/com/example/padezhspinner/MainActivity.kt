@@ -503,41 +503,62 @@ Text("Закрыть")
 }
 }
 HorizontalDivider()
-// Google Doc WebView with touch pass-through so vertical scrolling works inside the sheet
-AndroidView(
-factory = { context ->
-WebView(context).apply {
-webViewClient = WebViewClient()
-settings.apply {
-javaScriptEnabled = true
-loadWithOverviewMode = true
-useWideViewPort = true
-builtInZoomControls = true
-displayZoomControls = false
-}
-setOnTouchListener { view, event ->
-when (event.action) {
-MotionEvent.ACTION_DOWN,
-MotionEvent.ACTION_MOVE -> {
-view.parent?.requestDisallowInterceptTouchEvent(true)
-}
-MotionEvent.ACTION_UP,
-MotionEvent.ACTION_CANCEL -> {
-view.parent?.requestDisallowInterceptTouchEvent(false)
-}
-}
-false
-}
-loadUrl(url)
-}
-},
-update = { webView ->
-if (webView.url != url) {
-webView.loadUrl(url)
-}
-},
-modifier = Modifier.fillMaxSize()
-)
+
+            // Google Doc WebView with touch pass-through and clean mobile page margins (using various changes for css)
+            AndroidView(
+                factory = { context ->
+                    WebView(context).apply {
+                        webViewClient = object : WebViewClient() {
+                            override fun onPageFinished(view: WebView?, loadedUrl: String?) {
+                                super.onPageFinished(view, loadedUrl)
+                                // Remove Google Docs' wide desktop page margins and fit tables to screen width
+                                view?.evaluateJavascript(
+                                    """
+                                    (function() {
+                                        var style = document.createElement('style');
+                                        style.innerHTML = 'body { padding: 8px 10px !important; margin: 0 !important; max-width: 100% !important; } table { width: 100% !important; }';
+                                        document.head.appendChild(style);
+                                    })();
+                                    """.trimIndent(),
+                                    null
+                                )
+                            }
+                        }
+                        settings.apply {
+                            javaScriptEnabled = true
+                            loadWithOverviewMode = true
+                            useWideViewPort = false
+                            textZoom = if (isLandscape) 100 else 95
+                            builtInZoomControls = true
+                            displayZoomControls = false
+                        }
+                        setOnTouchListener { view, event ->
+                            when (event.action) {
+                                MotionEvent.ACTION_DOWN,
+                                MotionEvent.ACTION_MOVE -> {
+                                    view.parent?.requestDisallowInterceptTouchEvent(true)
+                                }
+                                MotionEvent.ACTION_UP,
+                                MotionEvent.ACTION_CANCEL -> {
+                                    view.parent?.requestDisallowInterceptTouchEvent(false)
+                                }
+                            }
+                            false
+                        }
+                        loadUrl(url)
+                    }
+                },
+                update = { webView ->
+                    webView.settings.textZoom = if (isLandscape) 100 else 95
+                    if (webView.url != url) {
+                        webView.loadUrl(url)
+                    }
+                },
+                modifier = Modifier.fillMaxSize()
+            )
+
+
+
 }
 }
 }
