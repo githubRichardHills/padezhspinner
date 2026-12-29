@@ -129,9 +129,9 @@ fun PadezhSpinnerScreen() {
     // Tracks which reference sheet is open (null = closed, 1 = determiners, 2 = adjectives, 3 = nouns)
     var activeReferenceSheet by rememberSaveable { mutableStateOf<Int?>(null) }
 
-    val determinerDocUrl = "https://docs.google.com/document/d/19kVqFQ0M0L4WmnDuDRYSOti3IFPbBIWzi4-c1MnBGZc/preview"
-    val adjectiveDocUrl = "https://docs.google.com/document/d/11T9M0xaSM_Im0TRS7vSZ42rHkxBJIo_c2ZgHGqSXE1Q/preview"
-    val nounDocUrl = "https://docs.google.com/document/d/1AIuBi23BwmKsHDp18SdmJgS0rC_6Zb9JJzYBziA0u90/preview"
+    val determinerDocUrl = "https://docs.google.com/document/d/19kVqFQ0M0L4WmnDuDRYSOti3IFPbBIWzi4-c1MnBGZc/preview?embedded=true"
+    val adjectiveDocUrl = "https://docs.google.com/document/d/11T9M0xaSM_Im0TRS7vSZ42rHkxBJIo_c2ZgHGqSXE1Q/preview?embedded=true"
+    val nounDocUrl = "https://docs.google.com/document/d/1AIuBi23BwmKsHDp18SdmJgS0rC_6Zb9JJzYBziA0u90/preview?embedded=true"
 
     // Detect screen orientation
     val configuration = LocalConfiguration.current
