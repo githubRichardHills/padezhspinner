@@ -496,8 +496,6 @@ fun ReferenceDocBottomSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        // Prevent dragging the sheet down accidentally while scrolling the Google Doc
-        sheetGesturesEnabled = false
     ) {
         Column(
             modifier = Modifier
