@@ -183,6 +183,16 @@ fun PadezhSpinnerScreen() {
         "сеть/моль"
     )
 
+    val maleBg = Color(0xFFCFE2F3)   // Light blue
+    val neuterBg = Color(0xFFF3F3F3) // Light grey
+    val femaleBg = Color(0xFFF4CCCC) // Light pink
+
+    val thirdWordColors = listOf(
+        maleBg, maleBg, maleBg, maleBg,       // 4 masculine noun pairs (inanimate and animate)
+        neuterBg, neuterBg, neuterBg, neuterBg, // 4 neuter nouns
+        femaleBg, femaleBg, femaleBg, femaleBg  // 4 feminine noun pairs
+    )
+
     // Controls when a spin happens and tracks if reels are currently moving
     var spinTrigger by rememberSaveable { mutableIntStateOf(0) }
     var lastHandledTrigger by rememberSaveable { mutableIntStateOf(0) }
@@ -269,6 +279,7 @@ fun PadezhSpinnerScreen() {
                     WordSpinnerReel(
                         title = "местоимение (determiner)",
                         words = firstWords,
+                        defaultBackgroundColor = maleBg,
                         targetWordIndex = firstTargetIndex,
                         onWordSelected = { firstTargetIndex = it },
                         onTitleClick = { activeReferenceSheet = 1 },
@@ -281,6 +292,7 @@ modifier = Modifier.weight(0.85f)
 WordSpinnerReel(
 title = "прилагательное (adjective)",
 words = secondWords,
+defaultBackgroundColor = maleBg,
 targetWordIndex = secondTargetIndex,
 onWordSelected = { secondTargetIndex = it },
 onTitleClick = { activeReferenceSheet = 2 },
@@ -293,6 +305,7 @@ modifier = Modifier.weight(1f)
 WordSpinnerReel(
 title = "существительное (noun [inanimate/animate])",
 words = thirdWords,
+wordColors = thirdWordColors,
 targetWordIndex = thirdTargetIndex,
 onWordSelected = { thirdTargetIndex = it },
 onTitleClick = { activeReferenceSheet = 3 },
@@ -319,6 +332,7 @@ horizontalAlignment = Alignment.CenterHorizontally
 WordSpinnerReel(
 title = "местоимение (determiner)",
 words = firstWords,
+defaultBackgroundColor = maleBg,
 targetWordIndex = firstTargetIndex,
 onWordSelected = { firstTargetIndex = it },
 onTitleClick = { activeReferenceSheet = 1 },
@@ -331,6 +345,7 @@ modifier = Modifier.fillMaxWidth()
 WordSpinnerReel(
 title = "прилагательное (adjective)",
 words = secondWords,
+defaultBackgroundColor = maleBg,
 targetWordIndex = secondTargetIndex,
 onWordSelected = { secondTargetIndex = it },
 onTitleClick = { activeReferenceSheet = 2 },
@@ -343,6 +358,7 @@ modifier = Modifier.fillMaxWidth()
 WordSpinnerReel(
 title = "существительное (noun [inanimate/animate])",
 words = thirdWords,
+wordColors = thirdWordColors,
 targetWordIndex = thirdTargetIndex,
 onWordSelected = { thirdTargetIndex = it },
 onTitleClick = { activeReferenceSheet = 3 },
@@ -403,6 +419,8 @@ spinTrigger: Int,
 lastHandledTrigger: Int,
 extraSpins: Int,
 durationMillis: Int = 1800,
+defaultBackgroundColor: Color = Color(0xFFCFE2F3),
+wordColors: List<Color>? = null, 
 modifier: Modifier = Modifier,
 onSpinComplete: (() -> Unit)? = null
 ) {
@@ -412,17 +430,20 @@ val haptic = LocalHapticFeedback.current
 val itemHeightPx = with(density) { itemHeight.toPx() }
 val totalItems = Int.MAX_VALUE
 val linkBlue = Color(0xFF1A73E8)
+
 // Initialize and cleanly release ToneGenerator
 val toneGen = remember { ToneGenerator(AudioManager.STREAM_MUSIC, 45) }
 DisposableEffect(Unit) {
 onDispose { toneGen.release() }
 }
+
 // Start with targetWordIndex already centered
 val initialIndex = remember(words) {
 val mid = totalItems / 2
 val alignedToZero = mid - (mid % words.size)
 alignedToZero + targetWordIndex - 1
 }
+
 // Use remember (not rememberLazyListState) so rotation uses initialIndex instead of stale scroll state
 val listState = remember { LazyListState(firstVisibleItemIndex = initialIndex) }
 val snapBehavior = rememberSnapFlingBehavior(lazyListState = listState)
@@ -431,6 +452,7 @@ derivedStateOf {
 listState.firstVisibleItemIndex + 1
 }
 }
+
 // Tick softly each time a new word enters the center slot
 LaunchedEffect(centerIndex) {
 if (listState.isScrollInProgress) {
@@ -440,7 +462,9 @@ toneGen.startTone(ToneGenerator.TONE_PROP_BEEP, 15)
 }
 }
 }
+
 var isAutoSpinning by remember { mutableStateOf(false) }
+
 // Report the centered word ONLY when manual user scrolling settles
 LaunchedEffect(listState) {
 var wasScrolling = false
@@ -458,6 +482,7 @@ onWordSelected(settledCenter % words.size)
 }
 }
 }
+
 // Handle automated spin animation
 LaunchedEffect(spinTrigger) {
 if (spinTrigger > lastHandledTrigger) {
@@ -467,6 +492,7 @@ val currentWordIndex = (listState.firstVisibleItemIndex + 1) % words.size
 val stepsToTarget = (targetWordIndex - currentWordIndex + words.size) % words.size
 val itemsToScroll = (extraSpins * words.size) + stepsToTarget
 val distancePx = itemsToScroll * itemHeightPx
+    
 listState.animateScrollBy(
 value = distancePx,
 animationSpec = tween(
@@ -474,6 +500,7 @@ durationMillis = durationMillis,
 easing = FastOutSlowInEasing
 )
 )
+
 val snappedIndex = listState.firstVisibleItemIndex +
 if (listState.firstVisibleItemScrollOffset > itemHeightPx / 2f) 1 else 0
 listState.scrollToItem(snappedIndex)
@@ -487,6 +514,7 @@ onSpinComplete?.invoke()
 }
 }
 }
+
 Column(
 modifier = modifier,
 horizontalAlignment = Alignment.CenterHorizontally
@@ -516,26 +544,16 @@ tint = linkBlue,
 modifier = Modifier.size(13.dp)
 )
 }
+
 Box(
 modifier = Modifier
 .fillMaxWidth()
 .height(itemHeight * 3)
 .clip(RoundedCornerShape(12.dp))
-.background(MaterialTheme.colorScheme.surfaceVariant)
+.background(defaultBackgroundColor)
 .border(2.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(12.dp)),
 contentAlignment = Alignment.Center
 ) {
-// Center highlight band
-Box(
-modifier = Modifier
-.fillMaxWidth()
-.height(itemHeight)
-.background(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f))
-.border(
-width = 1.dp,
-color = MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)
-)
-)
 LazyColumn(
 state = listState,
 flingBehavior = snapBehavior,
@@ -543,12 +561,15 @@ userScrollEnabled = true,
 modifier = Modifier.fillMaxSize()
 ) {
 items(totalItems) { index ->
-val word = words[index % words.size]
+val wordIndex = index % words.size
+val word = words[wordIndex]
 val isCenter = index == centerIndex
+val itemBgColor = wordColors?.getOrNull(wordIndex) ?: defaultBackgroundColor
 Box(
 modifier = Modifier
 .fillMaxWidth()
 .height(itemHeight)
+.background(itemBgColor)
 .padding(horizontal = 8.dp),
 contentAlignment = Alignment.Center
 ) {
@@ -556,18 +577,30 @@ Text(
 text = word,
 fontSize = if (isCenter) 20.sp else 12.sp,
 fontWeight = if (isCenter) FontWeight.Bold else FontWeight.Normal,
-color = MaterialTheme.colorScheme.onSurfaceVariant,
+color = Color.Black,
 textAlign = TextAlign.Center,
 maxLines = 1,
 overflow = TextOverflow.Ellipsis,
-modifier = Modifier.alpha(if (isCenter) 1f else 0.35f)
+modifier = Modifier.alpha(if (isCenter) 1f else 0.45f)
 )
 }
 }
 }
+// Center highlight border
+Box(
+modifier = Modifier
+.fillMaxWidth()
+.height(itemHeight)
+.border(
+width = 2.dp,
+color = MaterialTheme.colorScheme.primary
+)
+)
 }
 }
 }
+
+
 @SuppressLint("SetJavaScriptEnabled", "ClickableViewAccessibility")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -579,6 +612,7 @@ onDismiss: () -> Unit
 ) {
 val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 val headers = remember { mapOf("Accept-Language" to "en-GB,en;q=0.9") }
+
 ModalBottomSheet(
 onDismissRequest = onDismiss,
 sheetState = sheetState
@@ -606,7 +640,9 @@ TextButton(onClick = onDismiss) {
 Text("Закрыть")
 }
 }
+
 HorizontalDivider()
+
 // Google Doc WebView with touch pass-through and clean mobile page margins
 AndroidView(
 factory = { context ->
