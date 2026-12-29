@@ -1,5 +1,8 @@
 package com.example.padezhspinner
 
+import android.annotation.SuppressLint
+import android.webkit.WebView
+import android.webkit.WebViewClient
 import android.content.res.Configuration
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -7,6 +10,7 @@ import androidx.activity.compose.setContent
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.animateScrollBy
@@ -17,8 +21,11 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material3.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -117,6 +124,14 @@ fun PadezhSpinnerScreen() {
     var secondTargetIndex by rememberSaveable { mutableIntStateOf(0) }
     var thirdTargetIndex by rememberSaveable { mutableIntStateOf(0) }
 
+    // Tracks which reference sheet is open (null = closed, 1 = determiners, 2 = adjectives, 3 = nouns)
+    var activeReferenceSheet by rememberSaveable { mutableStateOf<Int?>(null) }
+
+    // Replace these with your actual Google Doc "/preview" URLs
+    val determinerDocUrl = "https://docs.google.com/document/d/19kVqFQ0M0L4WmnDuDRYSOti3IFPbBIWzi4-c1MnBGZc/preview"
+    val adjectiveDocUrl = "https://docs.google.com/document/d/11T9M0xaSM_Im0TRS7vSZ42rHkxBJIo_c2ZgHGqSXE1Q/preview"
+    val nounDocUrl = "https://docs.google.com/document/d/1AIuBi23BwmKsHDp18SdmJgS0rC_6Zb9JJzYBziA0u90/preview"
+    
     // Detect screen orientation
     val configuration = LocalConfiguration.current
     val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
@@ -167,6 +182,7 @@ fun PadezhSpinnerScreen() {
                     words = firstWords,
                     targetWordIndex = firstTargetIndex,
                     onWordSelected = { firstTargetIndex = it },
+                    onTitleClick = { activeReferenceSheet = 1 },
                     spinTrigger = spinTrigger,
                     lastHandledTrigger = lastHandledTrigger,
                     extraSpins = 2,
@@ -178,6 +194,7 @@ fun PadezhSpinnerScreen() {
                     words = secondWords,
                     targetWordIndex = secondTargetIndex,
                     onWordSelected = { secondTargetIndex = it },
+                    onTitleClick = { activeReferenceSheet = 1 },
                     spinTrigger = spinTrigger,
                     lastHandledTrigger = lastHandledTrigger,
                     extraSpins = 4,
@@ -189,6 +206,7 @@ fun PadezhSpinnerScreen() {
                     words = thirdWords,
                     targetWordIndex = thirdTargetIndex,
                     onWordSelected = { thirdTargetIndex = it },
+                    onTitleClick = { activeReferenceSheet = 1 },
                     spinTrigger = spinTrigger,
                     lastHandledTrigger = lastHandledTrigger,
                     extraSpins = 3,
@@ -213,6 +231,7 @@ fun PadezhSpinnerScreen() {
                     words = firstWords,
                     targetWordIndex = firstTargetIndex,
                     onWordSelected = { firstTargetIndex = it },
+                    onTitleClick = { activeReferenceSheet = 1 },
                     spinTrigger = spinTrigger,
                     lastHandledTrigger = lastHandledTrigger,
                     extraSpins = 2,
@@ -224,6 +243,7 @@ fun PadezhSpinnerScreen() {
                     words = secondWords,
                     targetWordIndex = secondTargetIndex,
                     onWordSelected = { secondTargetIndex = it },
+                    onTitleClick = { activeReferenceSheet = 1 },
                     spinTrigger = spinTrigger,
                     lastHandledTrigger = lastHandledTrigger,
                     extraSpins = 4,
@@ -235,6 +255,7 @@ fun PadezhSpinnerScreen() {
                     words = thirdWords,
                     targetWordIndex = thirdTargetIndex,
                     onWordSelected = { thirdTargetIndex = it },
+                    onTitleClick = { activeReferenceSheet = 1 },
                     spinTrigger = spinTrigger,
                     lastHandledTrigger = lastHandledTrigger,
                     extraSpins = 3,
@@ -264,6 +285,21 @@ fun PadezhSpinnerScreen() {
             Text(text = "Вращать", fontSize = 20.sp)
         }
     }
+    
+    if (activeReferenceSheet != null) {
+        val (sheetTitle, docUrl) = when (activeReferenceSheet) {
+            1 -> "Местоимения (Determiners)" to determinerDocUrl
+            2 -> "Прилагательные (Adjectives)" to adjectiveDocUrl
+            else -> "Существительные (Nouns)" to nounDocUrl
+        }
+
+        ReferenceDocBottomSheet(
+            title = sheetTitle,
+            url = docUrl,
+            isLandscape = isLandscape,
+            onDismiss = { activeReferenceSheet = null }
+        )
+    }
 }
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -273,6 +309,7 @@ fun WordSpinnerReel(
     words: List<String>,
     targetWordIndex: Int,
     onWordSelected: (Int) -> Unit,
+    onTitleClick: () -> Unit
     spinTrigger: Int,
     lastHandledTrigger: Int,
     extraSpins: Int,
@@ -361,71 +398,158 @@ fun WordSpinnerReel(
     }
 
 
-Column(
-modifier = modifier,
-horizontalAlignment = Alignment.CenterHorizontally
-) {
-Text(
-text = title,
-fontSize = 10.sp,
-fontWeight = FontWeight.Normal,
-color = MaterialTheme.colorScheme.primary,
-maxLines = 1,
-overflow = TextOverflow.Ellipsis,
-modifier = Modifier.padding(bottom = 1.dp)
-)
-Box(
-modifier = Modifier
-.fillMaxWidth()
-.height(itemHeight * 3)
-.clip(RoundedCornerShape(12.dp))
-.background(MaterialTheme.colorScheme.surfaceVariant)
-.border(2.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(12.dp)),
-contentAlignment = Alignment.Center
-) {
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center,
+            modifier = Modifier
+                .clip(RoundedCornerShape(6.dp))
+                .clickable { onTitleClick() }
+                .padding(horizontal = 6.dp, vertical = 2.dp)
+        ) {
+            Text(
+                text = title,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Medium,
+                color = MaterialTheme.colorScheme.primary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Spacer(modifier = Modifier.width(4.dp))
+            Icon(
+                imageVector = Icons.Outlined.Info,
+                contentDescription = "Open reference sheet",
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(13.dp)
+            )
+        }
+        Box(
+            modifier = Modifier
+            .fillMaxWidth()
+            .height(itemHeight * 3)
+            .clip(RoundedCornerShape(12.dp))
+            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .border(2.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(12.dp)),
+            contentAlignment = Alignment.Center
+        ) {
 
     // Center highlight band
-Box(
-modifier = Modifier
-.fillMaxWidth()
-.height(itemHeight)
-.background(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f))
-.border(
-width = 1.dp,
-color = MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)
-)
-)
-LazyColumn(
-state = listState,
-flingBehavior = snapBehavior,
-userScrollEnabled = true,
-modifier = Modifier.fillMaxSize()
+        Box(
+            modifier = Modifier
+            .fillMaxWidth()
+            .height(itemHeight)
+            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f))
+            .border(
+                width = 1.dp,
+                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)
+            )
+        )
+        LazyColumn(
+            state = listState,
+            flingBehavior = snapBehavior,
+            userScrollEnabled = true,
+            modifier = Modifier.fillMaxSize()
+        ) {
+        items(totalItems) { index ->
+        val word = words[index % words.size]
+        val isCenter = index == centerIndex
+        Box(
+            modifier = Modifier
+            .fillMaxWidth()
+            .height(itemHeight)
+            .padding(horizontal = 8.dp),
+            contentAlignment = Alignment.Center
+        ) {
+        Text(
+            text = word,
+            fontSize = if (isCenter) 20.sp else 12.sp,
+            fontWeight = if (isCenter) FontWeight.Bold else FontWeight.Normal,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.alpha(if (isCenter) 1f else 0.35f)
+        )
+        }
+        }
+
+    
+}
+}
+}
+}
+
+@SuppressLint("SetJavaScriptEnabled")
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ReferenceDocBottomSheet(
+    title: String,
+    url: String,
+    isLandscape: Boolean,
+    onDismiss: () -> Unit
 ) {
-items(totalItems) { index ->
-val word = words[index % words.size]
-val isCenter = index == centerIndex
-Box(
-modifier = Modifier
-.fillMaxWidth()
-.height(itemHeight)
-.padding(horizontal = 8.dp),
-contentAlignment = Alignment.Center
-) {
-Text(
-text = word,
-fontSize = if (isCenter) 20.sp else 12.sp,
-fontWeight = if (isCenter) FontWeight.Bold else FontWeight.Normal,
-color = MaterialTheme.colorScheme.onSurfaceVariant,
-textAlign = TextAlign.Center,
-maxLines = 1,
-overflow = TextOverflow.Ellipsis,
-modifier = Modifier.alpha(if (isCenter) 1f else 0.35f)
-)
-}
-}
-}
-}
-}
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheetState,
+        // Prevent dragging the sheet down accidentally while scrolling the Google Doc
+        sheetGesturesEnabled = false
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                // Full height in landscape, 88% height in portrait so you see a full page
+                .fillMaxHeight(if (isLandscape) 0.95f else 0.88f)
+        ) {
+            // Header bar with title and Close button
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(
+                    text = title,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary
+                )
+                TextButton(onClick = onDismiss) {
+                    Text("Закрыть")
+                }
+            }
+
+            HorizontalDivider()
+
+            // Google Doc WebView
+            AndroidView(
+                factory = { context ->
+                    WebView(context).apply {
+                        webViewClient = WebViewClient()
+                        settings.apply {
+                            javaScriptEnabled = true
+                            loadWithOverviewMode = true
+                            useWideViewPort = true
+                            builtInZoomControls = true
+                            displayZoomControls = false
+                        }
+                        loadUrl(url)
+                    }
+                },
+                update = { webView ->
+                    if (webView.url != url) {
+                        webView.loadUrl(url)
+                    }
+                },
+                modifier = Modifier.fillMaxSize()
+            )
+        }
+    }
 }
 
         
