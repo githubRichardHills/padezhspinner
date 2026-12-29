@@ -309,7 +309,7 @@ fun WordSpinnerReel(
     words: List<String>,
     targetWordIndex: Int,
     onWordSelected: (Int) -> Unit,
-    onTitleClick: () -> Unit
+    onTitleClick: () -> Unit,
     spinTrigger: Int,
     lastHandledTrigger: Int,
     extraSpins: Int,
