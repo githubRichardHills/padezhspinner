@@ -24,6 +24,8 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.automirrored.outlined.VolumeOff
+import androidx.compose.material.icons.automirrored.outlined.VolumeUp
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -131,6 +133,9 @@ fun PadezhSpinnerScreen() {
     // Tracks which reference sheet is open (null = closed, 1 = determiners, 2 = adjectives, 3 = nouns)
     var activeReferenceSheet by rememberSaveable { mutableStateOf<Int?>(null) }
 
+    // Persists mute/unmute state across screen rotations
+    var isSoundEnabled by rememberSaveable { mutableStateOf(true) }
+
     val determinerDocUrl = "https://docs.google.com/document/d/e/2PACX-1vTNwovovuEz1-Ud6CDKLhFT7oL_96DGOUMeHQM6sD4dMyXI5WVUymrHTB5diNyORegRirdX06bsyGzo/pub?embedded=true&hl=en"
     val adjectiveDocUrl = "https://docs.google.com/document/d/e/2PACX-1vTmmIfiw4vW5eHk0XsT25Re6qYHbmIcTO8RnA-vWgqeIblzM9eqEzLPu6sLcVUfyfT8Ive6GpCOwnQw/pub?embedded=true&hl=en"
     val nounDocUrl = "https://docs.google.com/document/d/e/2PACX-1vSTFJCa3xMRT1sjZ3js_K4KSZoz5hR7cCUhDr861zGCjsQot8VBNQ8NLP14xBMDERlGJkbMvBtS3QWX/pub?embedded=true&hl=en"
@@ -139,13 +144,50 @@ fun PadezhSpinnerScreen() {
     val configuration = LocalConfiguration.current
     val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
 
-    Column(
+
+
+
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp)
+    ) {
+        // Mute / Unmute toggle in top-right corner
+        IconButton(
+            onClick = { isSoundEnabled = !isSoundEnabled },
+            modifier = Modifier.align(Alignment.TopEnd)
+        ) {
+            Icon(
+                imageVector = if (isSoundEnabled) {
+                    Icons.AutoMirrored.Outlined.VolumeUp
+                } else {
+                    Icons.AutoMirrored.Outlined.VolumeOff
+                },
+                contentDescription = if (isSoundEnabled) "Mute sound" else "Unmute sound",
+                tint = if (isSoundEnabled) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+                }
+            )
+        }
+
+        Column(
+            modifier = Modifier.fillMaxSize(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+                Column(
         modifier = Modifier
             .fillMaxSize()
             .padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
+
+
+        
         Text(
             text = "Падеж Спиннер",
             fontSize = 28.sp,
@@ -186,6 +228,7 @@ fun PadezhSpinnerScreen() {
                     targetWordIndex = firstTargetIndex,
                     onWordSelected = { firstTargetIndex = it },
                     onTitleClick = { activeReferenceSheet = 1 },
+                    isSoundEnabled = isSoundEnabled,
                     spinTrigger = spinTrigger,
                     lastHandledTrigger = lastHandledTrigger,
                     extraSpins = 2,
@@ -198,6 +241,7 @@ fun PadezhSpinnerScreen() {
                     targetWordIndex = secondTargetIndex,
                     onWordSelected = { secondTargetIndex = it },
                     onTitleClick = { activeReferenceSheet = 2 },
+                    isSoundEnabled = isSoundEnabled,
                     spinTrigger = spinTrigger,
                     lastHandledTrigger = lastHandledTrigger,
                     extraSpins = 4,
@@ -210,6 +254,7 @@ fun PadezhSpinnerScreen() {
                     targetWordIndex = thirdTargetIndex,
                     onWordSelected = { thirdTargetIndex = it },
                     onTitleClick = { activeReferenceSheet = 3 },
+                    isSoundEnabled = isSoundEnabled,
                     spinTrigger = spinTrigger,
                     lastHandledTrigger = lastHandledTrigger,
                     extraSpins = 3,
@@ -235,6 +280,7 @@ fun PadezhSpinnerScreen() {
                     targetWordIndex = firstTargetIndex,
                     onWordSelected = { firstTargetIndex = it },
                     onTitleClick = { activeReferenceSheet = 1 },
+                    isSoundEnabled = isSoundEnabled,
                     spinTrigger = spinTrigger,
                     lastHandledTrigger = lastHandledTrigger,
                     extraSpins = 2,
@@ -247,6 +293,7 @@ fun PadezhSpinnerScreen() {
                     targetWordIndex = secondTargetIndex,
                     onWordSelected = { secondTargetIndex = it },
                     onTitleClick = { activeReferenceSheet = 2 },
+                    isSoundEnabled = isSoundEnabled,
                     spinTrigger = spinTrigger,
                     lastHandledTrigger = lastHandledTrigger,
                     extraSpins = 4,
@@ -259,6 +306,7 @@ fun PadezhSpinnerScreen() {
                     targetWordIndex = thirdTargetIndex,
                     onWordSelected = { thirdTargetIndex = it },
                     onTitleClick = { activeReferenceSheet = 3 },
+                    isSoundEnabled = isSoundEnabled,
                     spinTrigger = spinTrigger,
                     lastHandledTrigger = lastHandledTrigger,
                     extraSpins = 3,
@@ -286,7 +334,9 @@ modifier = Modifier
 ) {
 Text(text = "Вращать", fontSize = 20.sp)
 }
-}
+        }
+    }
+    
 if (activeReferenceSheet != null) {
 val (sheetTitle, docUrl) = when (activeReferenceSheet) {
 1 -> "Местоимения (Determiners)" to determinerDocUrl
@@ -309,6 +359,7 @@ words: List<String>,
 targetWordIndex: Int,
 onWordSelected: (Int) -> Unit,
 onTitleClick: () -> Unit,
+isSoundEnabled: Boolean,
 spinTrigger: Int,
 lastHandledTrigger: Int,
 extraSpins: Int,
@@ -326,7 +377,8 @@ DisposableEffect(Unit) {
 val itemHeightPx = with(density) { itemHeight.toPx() }
 val totalItems = Int.MAX_VALUE
 val linkBlue = Color(0xFF1A73E8)
-// Start with targetWordIndex already centered
+
+    // Start with targetWordIndex already centered
 val initialIndex = remember(words) {
 val mid = totalItems / 2
 val alignedToZero = mid - (mid % words.size)
@@ -385,6 +437,11 @@ val snappedIndex = listState.firstVisibleItemIndex +
 if (listState.firstVisibleItemScrollOffset > itemHeightPx / 2f) 1 else 0
 listState.scrollToItem(snappedIndex)
 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+
+
+if (isSoundEnabled) {
+                    toneGen.startTone(ToneGenerator.TONE_PROP_ACK, 80) // Pleasant double-beep on lock
+                }
 } finally {
 isAutoSpinning = false
 onSpinComplete?.invoke()
