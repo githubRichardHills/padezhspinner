@@ -12,6 +12,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -23,8 +24,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.VolumeOff
-import androidx.compose.material.icons.automirrored.outlined.VolumeUp
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -33,7 +32,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
@@ -65,6 +69,64 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
+fun SpeakerIcon(isSoundEnabled: Boolean, tint: Color, modifier: Modifier = Modifier) {
+    Canvas(modifier = modifier.size(24.dp)) {
+        val w = size.width
+        val h = size.height
+
+        // Speaker cone
+        val path = Path().apply {
+            moveTo(w * 0.15f, h * 0.36f)
+            lineTo(w * 0.34f, h * 0.36f)
+            lineTo(w * 0.56f, h * 0.18f)
+            lineTo(w * 0.56f, h * 0.82f)
+            lineTo(w * 0.34f, h * 0.64f)
+            lineTo(w * 0.15f, h * 0.64f)
+            close()
+        }
+        drawPath(path = path, color = tint)
+
+        if (isSoundEnabled) {
+            // Sound waves
+            drawArc(
+                color = tint,
+                startAngle = -45f,
+                sweepAngle = 90f,
+                useCenter = false,
+                topLeft = Offset(w * 0.48f, h * 0.30f),
+                size = Size(w * 0.32f, h * 0.40f),
+                style = Stroke(width = w * 0.08f, cap = StrokeCap.Round)
+            )
+            drawArc(
+                color = tint,
+                startAngle = -45f,
+                sweepAngle = 90f,
+                useCenter = false,
+                topLeft = Offset(w * 0.42f, h * 0.16f),
+                size = Size(w * 0.52f, h * 0.68f),
+                style = Stroke(width = w * 0.08f, cap = StrokeCap.Round)
+            )
+        } else {
+            // Mute 'X'
+            drawLine(
+                color = tint,
+                start = Offset(w * 0.66f, h * 0.36f),
+                end = Offset(w * 0.90f, h * 0.64f),
+                strokeWidth = w * 0.08f,
+                cap = StrokeCap.Round
+            )
+            drawLine(
+                color = tint,
+                start = Offset(w * 0.90f, h * 0.36f),
+                end = Offset(w * 0.66f, h * 0.64f),
+                strokeWidth = w * 0.08f,
+                cap = StrokeCap.Round
+            )
+        }
+    }
+}
+
+@Composable
 fun PadezhSpinnerScreen() {
     // Word pools
     val firstWords = listOf(
@@ -80,7 +142,6 @@ fun PadezhSpinnerScreen() {
         "э́тот",
         "тот",
         "весь",
-        "оди́н",
         "сам",
         "чей",
 
@@ -93,7 +154,8 @@ fun PadezhSpinnerScreen() {
         "ка́ждый",
         "любо́й",
         "друго́й",
-        "са́мый"
+        "са́мый",
+        "оди́н"
     )
 
     val secondWords = listOf(
@@ -136,10 +198,10 @@ fun PadezhSpinnerScreen() {
     // Persists mute/unmute state across screen rotations
     var isSoundEnabled by rememberSaveable { mutableStateOf(true) }
 
-    // Replace these with your published "/pub?embedded=true&hl=en" URLs if using File -> Publish to web
-    val determinerDocUrl = "https://google.com"
-    val adjectiveDocUrl = "https://google.com"
-    val nounDocUrl = "https://google.com"
+    // Replace these with your published "/pub?embedded=true&hl=en" URLs
+    val determinerDocUrl = "https://docs.google.com/document/d/e/2PACX-1vTNwovovuEz1-Ud6CDKLhFT7oL_96DGOUMeHQM6sD4dMyXI5WVUymrHTB5diNyORegRirdX06bsyGzo/pub?embedded=true&hl=en"
+    val adjectiveDocUrl = "https://docs.google.com/document/d/e/2PACX-1vTmmIfiw4vW5eHk0XsT25Re6qYHbmIcTO8RnA-vWgqeIblzM9eqEzLPu6sLcVUfyfT8Ive6GpCOwnQw/pub?embedded=true&hl=en"
+    val nounDocUrl = "https://docs.google.com/document/d/e/2PACX-1vSTFJCa3xMRT1sjZ3js_K4KSZoz5hR7cCUhDr861zGCjsQot8VBNQ8NLP14xBMDERlGJkbMvBtS3QWX/pub?embedded=true&hl=en"
 
     // Detect screen orientation
     val configuration = LocalConfiguration.current
@@ -155,13 +217,8 @@ fun PadezhSpinnerScreen() {
             onClick = { isSoundEnabled = !isSoundEnabled },
             modifier = Modifier.align(Alignment.TopEnd)
         ) {
-            Icon(
-                imageVector = if (isSoundEnabled) {
-                    Icons.AutoMirrored.Outlined.VolumeUp
-                } else {
-                    Icons.AutoMirrored.Outlined.VolumeOff
-                },
-                contentDescription = if (isSoundEnabled) "Mute sound" else "Unmute sound",
+            SpeakerIcon(
+                isSoundEnabled = isSoundEnabled,
                 tint = if (isSoundEnabled) {
                     MaterialTheme.colorScheme.primary
                 } else {
@@ -219,45 +276,43 @@ fun PadezhSpinnerScreen() {
                         spinTrigger = spinTrigger,
                         lastHandledTrigger = lastHandledTrigger,
                         extraSpins = 2,
-                        modifier = Modifier.weight(0.85f)
-                    )
-
-                    WordSpinnerReel(
-                        title = "прилагательное (adjective)",
-                        words = secondWords,
-                        targetWordIndex = secondTargetIndex,
-                        onWordSelected = { secondTargetIndex = it },
-                        onTitleClick = { activeReferenceSheet = 2 },
-                        isSoundEnabled = isSoundEnabled,
-                        spinTrigger = spinTrigger,
-                        lastHandledTrigger = lastHandledTrigger,
-                        extraSpins = 4,
-                        modifier = Modifier.weight(1f)
-                    )
-
-                    WordSpinnerReel(
-                        title = "существительное (noun [inanimate/animate])",
-                        words = thirdWords,
-                        targetWordIndex = thirdTargetIndex,
-                        onWordSelected = { thirdTargetIndex = it },
-                        onTitleClick = { activeReferenceSheet = 3 },
-                        isSoundEnabled = isSoundEnabled,
-                        spinTrigger = spinTrigger,
-                        lastHandledTrigger = lastHandledTrigger,
-                        extraSpins = 3,
-                        onSpinComplete = {
-                            lastHandledTrigger = spinTrigger
-                            isSpinning = false
-                        },
-                        modifier = Modifier.weight(1.35f)
-                    )
-                }
-            } else {
-                // PORTRAIT: 3 spinners stacked vertically in a Column
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 24.dp),
+modifier = Modifier.weight(0.85f)
+)
+WordSpinnerReel(
+title = "прилагательное (adjective)",
+words = secondWords,
+targetWordIndex = secondTargetIndex,
+onWordSelected = { secondTargetIndex = it },
+onTitleClick = { activeReferenceSheet = 2 },
+isSoundEnabled = isSoundEnabled,
+spinTrigger = spinTrigger,
+lastHandledTrigger = lastHandledTrigger,
+extraSpins = 4,
+modifier = Modifier.weight(1f)
+)
+WordSpinnerReel(
+title = "существительное (noun [inanimate/animate])",
+words = thirdWords,
+targetWordIndex = thirdTargetIndex,
+onWordSelected = { thirdTargetIndex = it },
+onTitleClick = { activeReferenceSheet = 3 },
+isSoundEnabled = isSoundEnabled,
+spinTrigger = spinTrigger,
+lastHandledTrigger = lastHandledTrigger,
+extraSpins = 3,
+onSpinComplete = {
+lastHandledTrigger = spinTrigger
+isSpinning = false
+},
+modifier = Modifier.weight(1.35f)
+)
+}
+} else {
+// PORTRAIT: 3 spinners stacked vertically in a Column
+Column(
+modifier = Modifier
+.fillMaxWidth()
+.padding(bottom = 24.dp),
 verticalArrangement = Arrangement.spacedBy(12.dp),
 horizontalAlignment = Alignment.CenterHorizontally
 ) {
@@ -339,7 +394,7 @@ onDismiss = { activeReferenceSheet = null }
 @Composable
 fun WordSpinnerReel(
 title: String,
-words: List,
+words: List<String>,
 targetWordIndex: Int,
 onWordSelected: (Int) -> Unit,
 onTitleClick: () -> Unit,
