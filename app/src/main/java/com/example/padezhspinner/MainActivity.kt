@@ -57,6 +57,9 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import kotlin.random.Random
 
+////////////////////////////////////////////////  M A I N   A C T I V I T Y  /////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -73,13 +76,16 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+//////////////////////////////////////////////  S P E A K E R   I C O N  ////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
 @Composable
 fun SpeakerIcon(isSoundEnabled: Boolean, tint: Color, modifier: Modifier = Modifier) {
     Canvas(modifier = modifier.size(24.dp)) {
         val w = size.width
         val h = size.height
 
-        // Speaker cone
+        // Draws the speaker cone
         val path = Path().apply {
             moveTo(w * 0.15f, h * 0.36f)
             lineTo(w * 0.34f, h * 0.36f)
@@ -130,6 +136,9 @@ fun SpeakerIcon(isSoundEnabled: Boolean, tint: Color, modifier: Modifier = Modif
         }
     }
 }
+
+///////////////////////////////////////  P A D E Z H   S P I N N E R   S C R E E N  ///////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 @Composable
 fun PadezhSpinnerScreen() {
@@ -251,6 +260,7 @@ fun PadezhSpinnerScreen() {
                 text = "Падеж Спиннер",
                 fontSize = 28.sp,
                 fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.primary,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(bottom = 1.dp)
             )
@@ -292,128 +302,134 @@ fun PadezhSpinnerScreen() {
                         spinTrigger = spinTrigger,
                         lastHandledTrigger = lastHandledTrigger,
                         extraSpins = 2,
-modifier = Modifier.weight(0.85f)
-)
-WordSpinnerReel(
-title = "прилагательное (adjective)",
-words = secondWords,
-defaultBackgroundColor = maleBg,
-targetWordIndex = secondTargetIndex,
-onWordSelected = { secondTargetIndex = it },
-onTitleClick = { activeReferenceSheet = 2 },
-isSoundEnabled = isSoundEnabled,
-spinTrigger = spinTrigger,
-lastHandledTrigger = lastHandledTrigger,
-extraSpins = 4,
-modifier = Modifier.weight(1f)
-)
-WordSpinnerReel(
-title = "существительное (noun [inanimate/animate])",
-words = thirdWords,
-wordColors = thirdWordColors,
-targetWordIndex = thirdTargetIndex,
-onWordSelected = { thirdTargetIndex = it },
-onTitleClick = { activeReferenceSheet = 3 },
-isSoundEnabled = isSoundEnabled,
-spinTrigger = spinTrigger,
-lastHandledTrigger = lastHandledTrigger,
-extraSpins = 3,
-onSpinComplete = {
-lastHandledTrigger = spinTrigger
-isSpinning = false
-},
-modifier = Modifier.weight(1.35f)
-)
-}
-} else {
-// PORTRAIT: 3 spinners stacked vertically in a Column
-Column(
-modifier = Modifier
-.fillMaxWidth()
-.padding(bottom = 24.dp),
-verticalArrangement = Arrangement.spacedBy(12.dp),
-horizontalAlignment = Alignment.CenterHorizontally
-) {
-WordSpinnerReel(
-title = "местоимение (determiner)",
-words = firstWords,
-defaultBackgroundColor = maleBg,
-targetWordIndex = firstTargetIndex,
-onWordSelected = { firstTargetIndex = it },
-onTitleClick = { activeReferenceSheet = 1 },
-isSoundEnabled = isSoundEnabled,
-spinTrigger = spinTrigger,
-lastHandledTrigger = lastHandledTrigger,
-extraSpins = 2,
-modifier = Modifier.fillMaxWidth()
-)
-WordSpinnerReel(
-title = "прилагательное (adjective)",
-words = secondWords,
-defaultBackgroundColor = maleBg,
-targetWordIndex = secondTargetIndex,
-onWordSelected = { secondTargetIndex = it },
-onTitleClick = { activeReferenceSheet = 2 },
-isSoundEnabled = isSoundEnabled,
-spinTrigger = spinTrigger,
-lastHandledTrigger = lastHandledTrigger,
-extraSpins = 4,
-modifier = Modifier.fillMaxWidth()
-)
-WordSpinnerReel(
-title = "существительное (noun [inanimate/animate])",
-words = thirdWords,
-wordColors = thirdWordColors,
-targetWordIndex = thirdTargetIndex,
-onWordSelected = { thirdTargetIndex = it },
-onTitleClick = { activeReferenceSheet = 3 },
-isSoundEnabled = isSoundEnabled,
-spinTrigger = spinTrigger,
-lastHandledTrigger = lastHandledTrigger,
-extraSpins = 3,
-onSpinComplete = {
-lastHandledTrigger = spinTrigger
-isSpinning = false
-},
-modifier = Modifier.fillMaxWidth()
-)
-}
-}
-            
-// The single 'Spin' button
-Button(
-onClick = {
-isSpinning = true
-firstTargetIndex = Random.nextInt(firstWords.size)
-secondTargetIndex = Random.nextInt(secondWords.size)
-thirdTargetIndex = Random.nextInt(thirdWords.size)
-spinTrigger++
-},
-enabled = !isSpinning,
-modifier = Modifier
-.width(160.dp)
-.height(54.dp)
-) {
-Text(text = "Вращать", fontSize = 20.sp)
-}
-}
-}
-if (activeReferenceSheet != null) {
-val (sheetTitle, docUrl) = when (activeReferenceSheet) {
-1 -> "Местоимения (Determiners)" to determinerDocUrl
-2 -> "Прилагательные (Adjectives)" to adjectiveDocUrl
-else -> "Существительные (Nouns)" to nounDocUrl
-}
-ReferenceDocBottomSheet(
-title = sheetTitle,
-url = docUrl,
-isLandscape = isLandscape,
-onDismiss = { activeReferenceSheet = null }
-)
-}
+                        modifier = Modifier.weight(0.85f)
+                    )
+
+                    WordSpinnerReel(
+                        title = "прилагательное (adjective)",
+                        words = secondWords,
+                        defaultBackgroundColor = maleBg,
+                        targetWordIndex = secondTargetIndex,
+                        onWordSelected = { secondTargetIndex = it },
+                        onTitleClick = { activeReferenceSheet = 2 },
+                        isSoundEnabled = isSoundEnabled,
+                        spinTrigger = spinTrigger,
+                        lastHandledTrigger = lastHandledTrigger,
+                        extraSpins = 4,
+                        modifier = Modifier.weight(1f)
+                    )
+
+                    WordSpinnerReel(
+                        title = "существительное (noun [inanimate/animate])",
+                        words = thirdWords,
+                        wordColors = thirdWordColors,
+                        targetWordIndex = thirdTargetIndex,
+                        onWordSelected = { thirdTargetIndex = it },
+                        onTitleClick = { activeReferenceSheet = 3 },
+                        isSoundEnabled = isSoundEnabled,
+                        spinTrigger = spinTrigger,
+                        lastHandledTrigger = lastHandledTrigger,
+                        extraSpins = 3,
+                        onSpinComplete = {
+                            lastHandledTrigger = spinTrigger
+                            isSpinning = false
+                        },
+                        modifier = Modifier.weight(1.35f)
+                    )
+                }
+            } else {
+                // PORTRAIT: 3 spinners stacked vertically in a Column
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 24.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    WordSpinnerReel(
+                        title = "местоимение (determiner)",
+                        words = firstWords,
+                        defaultBackgroundColor = maleBg,
+                        targetWordIndex = firstTargetIndex,
+                        onWordSelected = { firstTargetIndex = it },
+                        onTitleClick = { activeReferenceSheet = 1 },
+                        isSoundEnabled = isSoundEnabled,
+                        spinTrigger = spinTrigger,
+                        lastHandledTrigger = lastHandledTrigger,
+                        extraSpins = 2,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+
+                    WordSpinnerReel(
+                        title = "прилагательное (adjective)",
+                        words = secondWords,
+                        defaultBackgroundColor = maleBg,
+                        targetWordIndex = secondTargetIndex,
+                        onWordSelected = { secondTargetIndex = it },
+                        onTitleClick = { activeReferenceSheet = 2 },
+                        isSoundEnabled = isSoundEnabled,
+                        spinTrigger = spinTrigger,
+                        lastHandledTrigger = lastHandledTrigger,
+                        extraSpins = 4,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+
+                    WordSpinnerReel(
+                        title = "существительное (noun [inanimate/animate])",
+                        words = thirdWords,
+                        wordColors = thirdWordColors,
+                        targetWordIndex = thirdTargetIndex,
+                        onWordSelected = { thirdTargetIndex = it },
+                        onTitleClick = { activeReferenceSheet = 3 },
+                        isSoundEnabled = isSoundEnabled,
+                        spinTrigger = spinTrigger,
+                        lastHandledTrigger = lastHandledTrigger,
+                        extraSpins = 3,
+                        onSpinComplete = {
+                            lastHandledTrigger = spinTrigger
+                            isSpinning = false
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            }
+
+            // The single 'Spin' button
+            Button(
+                onClick = {
+                    isSpinning = true
+                    firstTargetIndex = Random.nextInt(firstWords.size)
+                    secondTargetIndex = Random.nextInt(secondWords.size)
+                    thirdTargetIndex = Random.nextInt(thirdWords.size)
+                    spinTrigger++
+                },
+                enabled = !isSpinning,
+                modifier = Modifier
+                    .width(160.dp)
+                    .height(54.dp)
+            ) {
+                Text(text = "Вращать", fontSize = 20.sp)
+            }
+        }
+    }
+
+    if (activeReferenceSheet != null) {
+        val (sheetTitle, docUrl) = when (activeReferenceSheet) {
+            1 -> "Местоимения (Determiners)" to determinerDocUrl
+            2 -> "Прилагательные (Adjectives)" to adjectiveDocUrl
+            else -> "Существительные (Nouns)" to nounDocUrl
+        }
+
+        ReferenceDocBottomSheet(
+            title = sheetTitle,
+            url = docUrl,
+            isLandscape = isLandscape,
+            onDismiss = { activeReferenceSheet = null }
+        )
+    }
 }
 
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+///////////////////////////////////////  W O R D   S P I N N E R   R E E L   ///////////////////////////////////////////////////
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // words: List<String>,
 
@@ -632,7 +648,7 @@ fun WordSpinnerReel(
 
 
 
-///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////  R E F E R E N C E   D O C   M O D A L   B O T T O M   S H E E T  //////////////////////////
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 
@@ -640,95 +656,106 @@ fun WordSpinnerReel(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ReferenceDocBottomSheet(
-title: String,
-url: String,
-isLandscape: Boolean,
-onDismiss: () -> Unit
+    title: String,
+    url: String,
+    isLandscape: Boolean,
+    onDismiss: () -> Unit
 ) {
-val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-val headers = remember { mapOf("Accept-Language" to "en-GB,en;q=0.9") }
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val headers = remember { mapOf("Accept-Language" to "en-GB,en;q=0.9") }
 
-ModalBottomSheet(
-onDismissRequest = onDismiss,
-sheetState = sheetState
-) {
-Column(
-modifier = Modifier
-.fillMaxWidth()
-.fillMaxHeight(if (isLandscape) 0.95f else 0.88f)
-) {
-// Header bar with title and Close button
-Row(
-modifier = Modifier
-.fillMaxWidth()
-.padding(horizontal = 16.dp, vertical = 4.dp),
-verticalAlignment = Alignment.CenterVertically,
-horizontalArrangement = Arrangement.SpaceBetween
-) {
-Text(
-text = title,
-fontSize = 16.sp,
-fontWeight = FontWeight.Bold,
-color = MaterialTheme.colorScheme.primary
-)
-TextButton(onClick = onDismiss) {
-Text("Закрыть")
-}
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheetState
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .fillMaxHeight(if (isLandscape) 0.95f else 0.88f)
+        ) {
+            // Header bar with title and Close button
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(
+                    text = title,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary
+                )
+
+                TextButton(onClick = onDismiss) {
+                    Text("Закрыть")
+                }
+            }
+
+            HorizontalDivider()
+
+            // Google Doc WebView with touch pass-through and clean mobile page margins
+            AndroidView(
+                factory = { context ->
+                    WebView(context).apply {
+                        webViewClient = object : WebViewClient() {
+                            override fun onPageFinished(view: WebView?, loadedUrl: String?) {
+                                super.onPageFinished(view, loadedUrl)
+                                view?.evaluateJavascript(
+                                    """
+                                    (function() {
+                                        var style = document.createElement('style');
+                                        style.innerHTML = 'body { padding: 8px 10px !important; margin: 0 !important; max-width: 100% !important; } table { width: 100% !important; }';
+                                        document.head.appendChild(style);
+                                    })();
+                                    """.trimIndent(),
+                                    null
+                                )
+                            }
+                        }
+
+                        settings.apply {
+                            javaScriptEnabled = true
+                            loadWithOverviewMode = true
+                            useWideViewPort = false
+                            textZoom = if (isLandscape) 100 else 95
+                            builtInZoomControls = true
+                            displayZoomControls = false
+                        }
+
+                        setOnTouchListener { view, event ->
+                            when (event.action) {
+                                MotionEvent.ACTION_DOWN,
+                                MotionEvent.ACTION_MOVE -> {
+                                    view.parent?.requestDisallowInterceptTouchEvent(true)
+                                }
+
+                                MotionEvent.ACTION_UP,
+                                MotionEvent.ACTION_CANCEL -> {
+                                    view.parent?.requestDisallowInterceptTouchEvent(false)
+                                }
+                            }
+                            false
+                        }
+
+                        loadUrl(url, headers)
+                    }
+                },
+                update = { webView ->
+                    webView.settings.textZoom = if (isLandscape) 100 else 95
+                    if (webView.url != url) {
+                        webView.loadUrl(url, headers)
+                    }
+                },
+                modifier = Modifier.fillMaxSize()
+            )
+        }
+    }
 }
 
-HorizontalDivider()
 
-// Google Doc WebView with touch pass-through and clean mobile page margins
-AndroidView(
-factory = { context ->
-WebView(context).apply {
-webViewClient = object : WebViewClient() {
-override fun onPageFinished(view: WebView?, loadedUrl: String?) {
-super.onPageFinished(view, loadedUrl)
-view?.evaluateJavascript(
-"""
-(function() {
-var style = document.createElement('style');
-style.innerHTML = 'body { padding: 8px 10px !important; margin: 0 !important; max-width: 100% !important; } table { width: 100% !important; }';
-document.head.appendChild(style);
-})();
-""".trimIndent(),
-null
-)
-}
-}
-settings.apply {
-javaScriptEnabled = true
-loadWithOverviewMode = true
-useWideViewPort = false
-textZoom = if (isLandscape) 100 else 95
-builtInZoomControls = true
-displayZoomControls = false
-}
-setOnTouchListener { view, event ->
-when (event.action) {
-MotionEvent.ACTION_DOWN,
-MotionEvent.ACTION_MOVE -> {
-view.parent?.requestDisallowInterceptTouchEvent(true)
-}
-MotionEvent.ACTION_UP,
-MotionEvent.ACTION_CANCEL -> {
-view.parent?.requestDisallowInterceptTouchEvent(false)
-}
-}
-false
-}
-loadUrl(url, headers)
-}
-},
-update = { webView ->
-webView.settings.textZoom = if (isLandscape) 100 else 95
-if (webView.url != url) {
-webView.loadUrl(url, headers)
-}
-},
-modifier = Modifier.fillMaxSize()
-)
-}
-}
-}
+/////////////////////////////////////////// E N D ////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
