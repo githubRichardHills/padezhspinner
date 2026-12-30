@@ -32,6 +32,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -374,6 +379,7 @@ modifier = Modifier.fillMaxWidth()
 )
 }
 }
+            
 // The single 'Spin' button
 Button(
 onClick = {
@@ -406,199 +412,228 @@ onDismiss = { activeReferenceSheet = null }
 )
 }
 }
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// words: List<String>,
+
+
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun WordSpinnerReel(
-title: String,
-words: List<String>,
-targetWordIndex: Int,
-onWordSelected: (Int) -> Unit,
-onTitleClick: () -> Unit,
-isSoundEnabled: Boolean,
-spinTrigger: Int,
-lastHandledTrigger: Int,
-extraSpins: Int,
-durationMillis: Int = 1800,
-defaultBackgroundColor: Color = Color(0xFFCFE2F3),
-wordColors: List<Color>? = null, 
-modifier: Modifier = Modifier,
-onSpinComplete: (() -> Unit)? = null
+    title: String,
+    words: List<String>,
+    targetWordIndex: Int,
+    onWordSelected: (Int) -> Unit,
+    onTitleClick: () -> Unit,
+    isSoundEnabled: Boolean,
+    spinTrigger: Int,
+    lastHandledTrigger: Int,
+    extraSpins: Int,
+    durationMillis: Int = 1800,
+    defaultBackgroundColor: Color = Color(0xFFCFE2F3),
+    wordColors: List<Color>? = null,
+    modifier: Modifier = Modifier,
+    onSpinComplete: (() -> Unit)? = null
 ) {
-val itemHeight = 40.dp
-val density = LocalDensity.current
-val haptic = LocalHapticFeedback.current
-val itemHeightPx = with(density) { itemHeight.toPx() }
-val totalItems = Int.MAX_VALUE
-val linkBlue = Color(0xFF1A73E8)
+    val itemHeight = 40.dp
+    val density = LocalDensity.current
+    val haptic = LocalHapticFeedback.current
+    val itemHeightPx = with(density) { itemHeight.toPx() }
+    val totalItems = Int.MAX_VALUE
+    val linkBlue = Color(0xFF1A73E8)
 
-// Initialize and cleanly release ToneGenerator
-val toneGen = remember { ToneGenerator(AudioManager.STREAM_MUSIC, 45) }
-DisposableEffect(Unit) {
-onDispose { toneGen.release() }
+    // Initialize and cleanly release ToneGenerator
+    val toneGen = remember { ToneGenerator(AudioManager.STREAM_MUSIC, 45) }
+    DisposableEffect(Unit) {
+        onDispose { toneGen.release() }
+    }
+
+    // Start with targetWordIndex already centered
+    val initialIndex = remember(words) {
+        val mid = totalItems / 2
+        val alignedToZero = mid - (mid % words.size)
+        alignedToZero + targetWordIndex - 1
+    }
+
+    // Use remember (not rememberLazyListState) so rotation uses initialIndex instead of stale scroll state
+    val listState = remember { LazyListState(firstVisibleItemIndex = initialIndex) }
+    val snapBehavior = rememberSnapFlingBehavior(lazyListState = listState)
+
+    val centerIndex by remember {
+        derivedStateOf {
+            listState.firstVisibleItemIndex + 1
+        }
+    }
+
+    // Tick softly each time a new word enters the center slot
+    LaunchedEffect(centerIndex) {
+        if (listState.isScrollInProgress) {
+            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            if (isSoundEnabled) {
+                toneGen.startTone(ToneGenerator.TONE_PROP_BEEP, 15)
+            }
+        }
+    }
+
+    var isAutoSpinning by remember { mutableStateOf(false) }
+
+    // Report the centered word ONLY when manual user scrolling settles
+    LaunchedEffect(listState) {
+        var wasScrolling = false
+        snapshotFlow { listState.isScrollInProgress }
+            .collect { isScrolling ->
+                if (isScrolling) {
+                    wasScrolling = true
+                } else if (wasScrolling) {
+                    wasScrolling = false
+                    if (!isAutoSpinning) {
+                        val settledCenter = listState.firstVisibleItemIndex +
+                            if (listState.firstVisibleItemScrollOffset > itemHeightPx / 2f) 2 else 1
+                        onWordSelected(settledCenter % words.size)
+                    }
+                }
+            }
+    }
+
+    // Handle automated spin animation
+    LaunchedEffect(spinTrigger) {
+        if (spinTrigger > lastHandledTrigger) {
+            isAutoSpinning = true
+            try {
+                val currentWordIndex = (listState.firstVisibleItemIndex + 1) % words.size
+                val stepsToTarget = (targetWordIndex - currentWordIndex + words.size) % words.size
+                val itemsToScroll = (extraSpins * words.size) + stepsToTarget
+                val distancePx = itemsToScroll * itemHeightPx
+
+                listState.animateScrollBy(
+                    value = distancePx,
+                    animationSpec = tween(
+                        durationMillis = durationMillis,
+                        easing = FastOutSlowInEasing
+                    )
+                )
+
+                val snappedIndex = listState.firstVisibleItemIndex +
+                    if (listState.firstVisibleItemScrollOffset > itemHeightPx / 2f) 1 else 0
+                listState.scrollToItem(snappedIndex)
+                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                if (isSoundEnabled) {
+                    toneGen.startTone(ToneGenerator.TONE_PROP_ACK, 80)
+                }
+            } finally {
+                isAutoSpinning = false
+                onSpinComplete?.invoke()
+            }
+        }
+    }
+
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center,
+            modifier = Modifier
+                .clip(RoundedCornerShape(6.dp))
+                .clickable { onTitleClick() }
+                .padding(horizontal = 6.dp, vertical = 2.dp)
+        ) {
+            Text(
+                text = title,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Medium,
+                color = linkBlue,
+                textDecoration = TextDecoration.Underline,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Spacer(modifier = Modifier.width(4.dp))
+            Icon(
+                imageVector = Icons.Outlined.Info,
+                contentDescription = "Open reference sheet",
+                tint = linkBlue,
+                modifier = Modifier.size(13.dp)
+            )
+        }
+
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(itemHeight * 3)
+                .clip(RoundedCornerShape(12.dp))
+                .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.25f))
+                .border(2.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(12.dp)),
+            contentAlignment = Alignment.Center
+        ) {
+            LazyColumn(
+                state = listState,
+                flingBehavior = snapBehavior,
+                userScrollEnabled = true,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
+                    .drawWithContent {
+                        drawContent()
+                        drawRect(
+                            brush = Brush.verticalGradient(
+                                0.00f to Color.Transparent,
+                                0.30f to Color.Black,
+                                0.70f to Color.Black,
+                                1.00f to Color.Transparent
+                            ),
+                            blendMode = BlendMode.DstIn
+                        )
+                    }
+            ) {
+                items(totalItems) { index ->
+                    val wordIndex = index % words.size
+                    val word = words[wordIndex]
+                    val isCenter = index == centerIndex
+                    val itemBgColor = (wordColors?.getOrNull(wordIndex) ?: defaultBackgroundColor)
+                        .copy(alpha = if (isCenter) 1f else 0.35f)
+
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(itemHeight)
+                            .background(itemBgColor)
+                            .padding(horizontal = 8.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = word,
+                            fontSize = if (isCenter) 20.sp else 12.sp,
+                            fontWeight = if (isCenter) FontWeight.Bold else FontWeight.Normal,
+                            color = Color.Black,
+                            textAlign = TextAlign.Center,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.alpha(if (isCenter) 1f else 0.65f)
+                        )
+                    }
+                }
+            }
+
+            // Center win-line highlight border
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(itemHeight)
+                    .border(
+                        width = 2.dp,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+            )
+        }
+    }
 }
 
-// Start with targetWordIndex already centered
-val initialIndex = remember(words) {
-val mid = totalItems / 2
-val alignedToZero = mid - (mid % words.size)
-alignedToZero + targetWordIndex - 1
-}
 
-// Use remember (not rememberLazyListState) so rotation uses initialIndex instead of stale scroll state
-val listState = remember { LazyListState(firstVisibleItemIndex = initialIndex) }
-val snapBehavior = rememberSnapFlingBehavior(lazyListState = listState)
-val centerIndex by remember {
-derivedStateOf {
-listState.firstVisibleItemIndex + 1
-}
-}
 
-// Tick softly each time a new word enters the center slot
-LaunchedEffect(centerIndex) {
-if (listState.isScrollInProgress) {
-haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-if (isSoundEnabled) {
-toneGen.startTone(ToneGenerator.TONE_PROP_BEEP, 15)
-}
-}
-}
-
-var isAutoSpinning by remember { mutableStateOf(false) }
-
-// Report the centered word ONLY when manual user scrolling settles
-LaunchedEffect(listState) {
-var wasScrolling = false
-snapshotFlow { listState.isScrollInProgress }
-.collect { isScrolling ->
-if (isScrolling) {
-wasScrolling = true
-} else if (wasScrolling) {
-wasScrolling = false
-if (!isAutoSpinning) {
-val settledCenter = listState.firstVisibleItemIndex +
-if (listState.firstVisibleItemScrollOffset > itemHeightPx / 2f) 2 else 1
-onWordSelected(settledCenter % words.size)
-}
-}
-}
-}
-
-// Handle automated spin animation
-LaunchedEffect(spinTrigger) {
-if (spinTrigger > lastHandledTrigger) {
-isAutoSpinning = true
-try {
-val currentWordIndex = (listState.firstVisibleItemIndex + 1) % words.size
-val stepsToTarget = (targetWordIndex - currentWordIndex + words.size) % words.size
-val itemsToScroll = (extraSpins * words.size) + stepsToTarget
-val distancePx = itemsToScroll * itemHeightPx
-    
-listState.animateScrollBy(
-value = distancePx,
-animationSpec = tween(
-durationMillis = durationMillis,
-easing = FastOutSlowInEasing
-)
-)
-
-val snappedIndex = listState.firstVisibleItemIndex +
-if (listState.firstVisibleItemScrollOffset > itemHeightPx / 2f) 1 else 0
-listState.scrollToItem(snappedIndex)
-haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-if (isSoundEnabled) {
-toneGen.startTone(ToneGenerator.TONE_PROP_ACK, 80)
-}
-} finally {
-isAutoSpinning = false
-onSpinComplete?.invoke()
-}
-}
-}
-
-Column(
-modifier = modifier,
-horizontalAlignment = Alignment.CenterHorizontally
-) {
-Row(
-verticalAlignment = Alignment.CenterVertically,
-horizontalArrangement = Arrangement.Center,
-modifier = Modifier
-.clip(RoundedCornerShape(6.dp))
-.clickable { onTitleClick() }
-.padding(horizontal = 6.dp, vertical = 2.dp)
-) {
-Text(
-text = title,
-fontSize = 11.sp,
-fontWeight = FontWeight.Medium,
-color = linkBlue,
-textDecoration = TextDecoration.Underline,
-maxLines = 1,
-overflow = TextOverflow.Ellipsis
-)
-Spacer(modifier = Modifier.width(4.dp))
-Icon(
-imageVector = Icons.Outlined.Info,
-contentDescription = "Open reference sheet",
-tint = linkBlue,
-modifier = Modifier.size(13.dp)
-)
-}
-
-Box(
-modifier = Modifier
-.fillMaxWidth()
-.height(itemHeight * 3)
-.clip(RoundedCornerShape(12.dp))
-.background(defaultBackgroundColor)
-.border(2.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(12.dp)),
-contentAlignment = Alignment.Center
-) {
-LazyColumn(
-state = listState,
-flingBehavior = snapBehavior,
-userScrollEnabled = true,
-modifier = Modifier.fillMaxSize()
-) {
-items(totalItems) { index ->
-val wordIndex = index % words.size
-val word = words[wordIndex]
-val isCenter = index == centerIndex
-val itemBgColor = wordColors?.getOrNull(wordIndex) ?: defaultBackgroundColor
-Box(
-modifier = Modifier
-.fillMaxWidth()
-.height(itemHeight)
-.background(itemBgColor)
-.padding(horizontal = 8.dp),
-contentAlignment = Alignment.Center
-) {
-Text(
-text = word,
-fontSize = if (isCenter) 20.sp else 12.sp,
-fontWeight = if (isCenter) FontWeight.Bold else FontWeight.Normal,
-color = Color.Black,
-textAlign = TextAlign.Center,
-maxLines = 1,
-overflow = TextOverflow.Ellipsis,
-modifier = Modifier.alpha(if (isCenter) 1f else 0.45f)
-)
-}
-}
-}
-// Center highlight border
-Box(
-modifier = Modifier
-.fillMaxWidth()
-.height(itemHeight)
-.border(
-width = 2.dp,
-color = MaterialTheme.colorScheme.primary
-)
-)
-}
-}
-}
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 
 @SuppressLint("SetJavaScriptEnabled", "ClickableViewAccessibility")
